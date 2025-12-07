@@ -8,7 +8,7 @@ export function Hero() {
   const [activeTab, setActiveTab] = useState<"hour" | "consulting">("hour");
 
   return (
-    <section className="relative w-full h-246 overflow-hidden flex items-center justify-center">
+    <section className="relative w-full h-screen overflow-hidden flex items-center justify-center">
       {/* Background Video */}
       <div className="absolute inset-0 w-full h-full">
         <video
@@ -28,11 +28,11 @@ export function Hero() {
       <div className="relative z-10 flex flex-col items-center justify-center h-full text-white px-4">
         
         {/* Tab Selector */}
-        <div className="mb-7.5 mt-50 bg-white/8 backdrop-blur-sm rounded-full shadow-[0px_4px_16px_0px_rgba(0,0,0,0.3)] px-8 py-4 flex items-center gap-4">
+        <div className="mb-7.5 mt-40 sm:mt-50 bg-white/8 backdrop-blur-sm rounded-full shadow-[0px_4px_16px_0px_rgba(0,0,0,0.3)] px-8 py-4 flex items-center gap-4">
           <span className="text-white/80 text-base font-medium whitespace-nowrap">
             I'm looking for
           </span>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap sm:flex-nowrap">
             <button
               onClick={() => setActiveTab("hour")}
               className={cn(

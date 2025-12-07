@@ -31,14 +31,14 @@ export function Header() {
     <header
       className={cn(
         "w-full transition-all duration-300 ease-in-out",
-        "flex items-center justify-between px-6 py-4 md:px-10 md:py-8 lg:px-20 lg:py-20 z-50",
+        "flex items-center justify-between px-6 py-10 z-50",
         isHomePage
           ? "absolute top-0 left-0 bg-linear-to-b from-black/40 to-transparent text-white"
           : "relative bg-black text-white border-b border-gray-800"
       )}
     >
       {/* LOGO */}
-      <div className="shrink-0 hidden sm:block">
+      <div className="shrink-0">
         <Link href="/">
           <Image
             src="/images/logos/LoveMyFashion-white.png"
@@ -64,12 +64,12 @@ export function Header() {
       </nav>
 
       {/* BUTTONS & ACCOUNT */}
-      <div className="flex items-center gap-4 md:gap-6 lg:gap-8 shrink-0">
+      <div className="flex items-center gap-1 md:gap-6 lg:gap-8 shrink-0">
         <Button
           variant="transparent"
           size="default"
           className={cn(
-            "text-base md:text-lg",
+            "text-base md:text-lg hidden sm:block",
             !isHomePage && "border-primary text-primary hover:bg-primary/10"
           )}
           asChild
@@ -77,7 +77,7 @@ export function Header() {
           <a href="/coming-soon">Apply as an Expert</a>
         </Button>
 
-        <Button variant="secondary" size="default" asChild>
+        <Button variant="secondary" size="default" asChild className="hidden sm:block">
           <a href="/coming-soon">Hire an Expert</a>
         </Button>
 

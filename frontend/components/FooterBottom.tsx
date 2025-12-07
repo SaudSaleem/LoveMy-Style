@@ -107,7 +107,7 @@ export function FooterBottom() {
         <div className="flex items-center justify-between text-lg font-medium text-black flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
           <p>Copyright © 2025 LoveMy Network - All Rights Reserved.</p>
           <p>LoveMy Ltd Company Reg. 16636800</p>
-          <nav className="flex items-center gap-16">
+          <nav className="flex items-center gap-5 sm:gap-16">
             {bottomLinks.map((link, index) => (
               <Link
                 key={index}
