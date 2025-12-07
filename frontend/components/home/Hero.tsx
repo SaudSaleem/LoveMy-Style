@@ -8,7 +8,7 @@ export function Hero() {
   const [activeTab, setActiveTab] = useState<"hour" | "consulting">("hour");
 
   return (
-    <section className="relative w-full h-280 overflow-hidden flex items-center justify-center">
+    <section className="relative w-full h-246 overflow-hidden flex items-center justify-center">
       {/* Background Video */}
       <div className="absolute inset-0 w-full h-full">
         <video

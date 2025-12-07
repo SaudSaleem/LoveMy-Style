@@ -32,7 +32,7 @@ export function FooterBottom() {
   return (
     <div className="bg-white">
       {/* Top Section */}
-      <div className="px-24 py-14 flex items-center justify-between">
+      <div className="px-24 py-14 flex items-center justify-between flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
         {/* Logo */}
         <div className="w-60 h-38 relative shrink-0">
           <Image
@@ -104,7 +104,7 @@ export function FooterBottom() {
 
       {/* Bottom Bar */}
       <div className="px-20 py-10 border-t border-gray-200">
-        <div className="flex items-center justify-between text-lg font-medium text-black">
+        <div className="flex items-center justify-between text-lg font-medium text-black flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
           <p>Copyright © 2025 LoveMy Network - All Rights Reserved.</p>
           <p>LoveMy Ltd Company Reg. 16636800</p>
           <nav className="flex items-center gap-16">

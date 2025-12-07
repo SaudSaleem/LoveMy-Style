@@ -1,87 +1,144 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu, User, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button"; 
-import { User } from "lucide-react";
-import Image from "next/image";
+
+const navLinks = [
+  { href: "/coming-soon", label: "Hire Expertise" },
+  { href: "/coming-soon", label: "Self or Managed Service" },
+  { href: "/coming-soon", label: "Clients" },
+  { href: "/coming-soon", label: "Shop" },
+  { href: "/coming-soon", label: "Charity" },
+  { href: "/coming-soon", label: "About" },
+];
 
 export function Header() {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
 
   return (
     <header
       className={cn(
         "w-full transition-all duration-300 ease-in-out",
-        "flex items-center justify-between px-20 py-20 z-50",
-        
+        "flex items-center justify-between px-6 py-4 md:px-10 md:py-8 lg:px-20 lg:py-20 z-50",
         isHomePage
           ? "absolute top-0 left-0 bg-linear-to-b from-black/40 to-transparent text-white"
           : "relative bg-black text-white border-b border-gray-800"
       )}
     >
       {/* LOGO */}
-      <div className="shrink-0">
+      <div className="shrink-0 hidden sm:block">
         <Link href="/">
-          <Image 
-            src="/images/logos/LoveMyFashion-white.png" 
-            alt="LoveMy Fashion Logo" 
-            width={215} 
+          <Image
+            src="/images/logos/LoveMyFashion-white.png"
+            alt="LoveMy Fashion Logo"
+            width={215}
             height={114}
-            className="w-auto h-[60px]"
+            className="w-auto h-[48px] md:h-[60px]"
           />
         </Link>
       </div>
 
-      {/* NAVIGATION LINKS */}
-      <nav className="hidden lg:flex gap-8 items-center font-bold text-lg">
-        <Link href="/coming-soon" className="hover:opacity-75 transition whitespace-nowrap">
-          Hire Expertise
-        </Link>
-        <Link href="/coming-soon" className="hover:opacity-75 transition whitespace-nowrap">
-          Self or Managed Service
-        </Link>
-        <Link href="/coming-soon" className="hover:opacity-75 transition">
-          Clients
-        </Link>
-        <Link href="/coming-soon" className="hover:opacity-75 transition">
-          Shop
-        </Link>
-        <Link href="/coming-soon" className="hover:opacity-75 transition">
-          Charity
-        </Link>
-        <Link href="/coming-soon" className="hover:opacity-75 transition">
-          About
-        </Link>
+      {/* NAVIGATION LINKS - DESKTOP */}
+      <nav className="hidden lg:flex items-center gap-8 font-bold text-lg">
+        {navLinks.map((link) => (
+          <Link
+            key={link.label}
+            href={link.href}
+            className="hover:opacity-75 transition whitespace-nowrap"
+          >
+            {link.label}
+          </Link>
+        ))}
       </nav>
 
       {/* BUTTONS & ACCOUNT */}
-      <div className="flex items-center gap-8 shrink-0">
-        <Button 
-          variant="transparent" 
+      <div className="flex items-center gap-4 md:gap-6 lg:gap-8 shrink-0">
+        <Button
+          variant="transparent"
           size="default"
           className={cn(
-            "text-lg",
+            "text-base md:text-lg",
             !isHomePage && "border-primary text-primary hover:bg-primary/10"
           )}
           asChild
         >
           <a href="/coming-soon">Apply as an Expert</a>
         </Button>
-        
-        <Button 
-          variant="secondary" 
-          size="default"
-          asChild
-        >
+
+        <Button variant="secondary" size="default" asChild>
           <a href="/coming-soon">Hire an Expert</a>
         </Button>
-        
-        <button className="cursor-pointer hover:opacity-75 transition">
-          <User className="w-8 h-8" />
+
+        <button
+          className="cursor-pointer hover:opacity-75 transition"
+          aria-label="Account"
+        >
+          <User className="w-7 h-7 md:w-8 md:h-8" />
         </button>
+
+        <button
+          type="button"
+          className="inline-flex items-center justify-center rounded-md p-2 hover:bg-white/10 transition lg:hidden"
+          aria-label="Toggle navigation"
+          aria-expanded={isMenuOpen}
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          {isMenuOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
+        </button>
+      </div>
+
+      {/* MOBILE NAVIGATION */}
+      <div
+        className={cn(
+          "lg:hidden absolute left-0 right-0 top-full px-6 pb-6 pt-2",
+          "transition-all duration-200",
+          isHomePage ? "bg-black/80 text-white backdrop-blur" : "bg-black text-white",
+          isMenuOpen
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 -translate-y-2 pointer-events-none"
+        )}
+      >
+        <nav className="flex flex-col gap-4 font-semibold text-base">
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
+              className="hover:opacity-75 transition"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-6 flex flex-col gap-3">
+          <Button
+            variant="transparent"
+            size="default"
+            className={cn(
+              "w-full text-base justify-center",
+              !isHomePage && "border-primary text-primary hover:bg-primary/10"
+            )}
+            asChild
+          >
+            <a href="/coming-soon">Apply as an Expert</a>
+          </Button>
+
+          <Button variant="secondary" size="default" className="w-full" asChild>
+            <a href="/coming-soon">Hire an Expert</a>
+          </Button>
+        </div>
       </div>
     </header>
   );

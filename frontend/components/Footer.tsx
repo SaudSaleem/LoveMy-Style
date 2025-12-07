@@ -56,9 +56,9 @@ export function Footer() {
   return (
     <footer className="bg-black text-white py-20 px-24">
       <div className="max-w-[1800px] mx-auto">
-        <div className="flex justify-between items-start gap-10">
+        <div className="flex justify-between items-start gap-10 flex-wrap sm:flex-nowrap">
           {/* Left Side - Hire Talent Columns */}
-          <div className="flex gap-20">
+          <div className="flex flex-wrap sm:flex-nowrap gap-20">
             {/* Column 1 */}
             <div className="flex flex-col gap-6 w-100">
               <h3 className="text-2xl font-bold mb-2">

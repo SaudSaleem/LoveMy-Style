@@ -20,4 +20,5 @@ vercel --prod
 vercel deploy --prod
 
 ## URL
+https://lovemy.fashion/
 https://lovemyfashion-q4yjp9041-saud-saleems-projects.vercel.app 

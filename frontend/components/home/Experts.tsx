@@ -153,7 +153,7 @@ export function Experts() {
   };
 
   return (
-    <section className="bg-black py-20 px-[18rem]">
+    <section className="bg-black py-20 sm:px-72 px-4">
       <div className="max-w-[1608px] mx-auto">
         {/* Header */}
         <div className="text-center text-white mb-20">
