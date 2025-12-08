@@ -30,9 +30,9 @@ const bottomLinks = [
 
 export function FooterBottom() {
   return (
-    <div className="bg-white">
+    <div className="bg-background">
       {/* Top Section */}
-      <div className="px-24 py-14 flex items-center justify-between flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
+      <div className="px-10 sm:px-24 py-7 sm:py-14 flex items-center justify-between flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
         {/* Logo */}
         <div className="w-60 h-38 relative shrink-0">
           <Image
@@ -103,8 +103,8 @@ export function FooterBottom() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="px-20 py-10 border-t border-gray-200">
-        <div className="flex items-center justify-between text-lg font-medium text-black flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
+      <div className="px-10 sm:px-20 py-5 sm:py-10 border-t border-gray-200">
+        <div className="flex items-center justify-between text-base sm:text-lg font-medium text-black flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
           <p>Copyright © 2025 LoveMy Network - All Rights Reserved.</p>
           <p>LoveMy Ltd Company Reg. 16636800</p>
           <nav className="flex items-center gap-5 sm:gap-16">

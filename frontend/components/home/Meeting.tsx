@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export function Meeting() {
   return (
-    <section className="relative bg-black overflow-hidden">
+    <section className="relative bg-foreground overflow-hidden">
       {/* Background Images Grid */}
       <div className="relative w-full h-204 opacity-60">
         <div className="grid grid-cols-3 h-full">

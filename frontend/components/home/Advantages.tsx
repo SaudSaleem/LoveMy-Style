@@ -50,7 +50,7 @@ const advantages: AdvantageCard[] = [
 
 function AdvantageCard({ card }: { card: AdvantageCard }) {
   return (
-    <div className="bg-white rounded-2xl p-9 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] flex flex-col h-140">
+    <div className="bg-background rounded-2xl p-9 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] flex flex-col h-140">
       {/* Icon */}
       <div className="bg-gray-200 rounded-[14px] w-16 h-16 flex items-center justify-center mb-6">
         {card.icon}
@@ -71,7 +71,7 @@ function AdvantageCard({ card }: { card: AdvantageCard }) {
         {card.points.map((point, index) => (
           <div key={index} className="flex items-start gap-3">
             {point.icon || <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />}
-            <p className="text-sm font-bold text-black/80 leading-5">
+            <p className="text-base sm:text-sm font-bold text-black/80 leading-5">
               {point.text}
             </p>
           </div>
@@ -83,7 +83,7 @@ function AdvantageCard({ card }: { card: AdvantageCard }) {
 
 export function Advantages() {
   return (
-    <section className="bg-black py-20 pt-28 px-4">
+    <section className="bg-foreground py-20 pt-28 px-4">
       <div className="max-w-340 mx-auto flex flex-col items-center gap-16">
         {/* Header */}
         <div className="text-center text-white max-w-212">

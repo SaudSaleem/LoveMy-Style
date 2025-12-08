@@ -34,7 +34,7 @@ export function Header() {
         "flex items-center justify-between px-6 py-10 z-50",
         isHomePage
           ? "absolute top-0 left-0 bg-linear-to-b from-black/40 to-transparent text-white"
-          : "relative bg-black text-white border-b border-gray-800"
+          : "relative bg-foreground text-white border-b border-gray-800"
       )}
     >
       {/* LOGO */}
@@ -90,7 +90,7 @@ export function Header() {
 
         <button
           type="button"
-          className="inline-flex items-center justify-center rounded-md p-2 hover:bg-white/10 transition lg:hidden"
+          className="inline-flex items-center justify-center rounded-md p-2 hover:bg-background/10 transition lg:hidden"
           aria-label="Toggle navigation"
           aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen((open) => !open)}
@@ -104,7 +104,7 @@ export function Header() {
         className={cn(
           "lg:hidden absolute left-0 right-0 top-full px-6 pb-6 pt-2",
           "transition-all duration-200",
-          isHomePage ? "bg-black/80 text-white backdrop-blur" : "bg-black text-white",
+          isHomePage ? "bg-foreground/80 text-white backdrop-blur" : "bg-foreground text-white",
           isMenuOpen
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 -translate-y-2 pointer-events-none"

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export function ServiceOptions() {
   return (
-    <section className="bg-black py-20 px-4">
+    <section className="bg-foreground py-20 px-4">
       <div className="max-w-400 mx-auto">
         {/* Header */}
         <div className="text-center text-white mb-16">
@@ -20,12 +20,12 @@ export function ServiceOptions() {
         </div>
 
         {/* Cards Container */}
-        <div className="flex gap-6 justify-center items-stretch max-w-348 mx-auto">
+        <div className="flex gap-6 justify-center items-stretch max-w-348 mx-auto flex-wrap sm:flex-nowrap">
           {/* Self Service Card */}
-          <div className="bg-white rounded-[5px] p-8 flex-1 max-w-220 h-[351px] relative overflow-hidden">
-            <div className="inline-flex h-full">
-                <div className="relative z-10 flex flex-col justify-between">
-                <h3 className="text-[3rem] font-bold text-black mb-4">
+          <div className="bg-background rounded-[5px] p-8 w-full sm:flex-1  max-w-220 h-auto sm:h-96 relative overflow-hidden">
+            <div className="inline-flex h-full gap-9">
+                <div className="relative z-10 flex flex-col">
+                <h3 className="text-[3rem] font-bold text-black">
                     Self Service
                 </h3>
                 <p className="text-[1.1rem] font-medium text-black max-w-120 leading-normal">
@@ -35,7 +35,7 @@ export function ServiceOptions() {
                 <Button 
                     variant="secondary-primary-outline" 
                     size="default"
-                    className="w-fit"
+                    className="w-fit mt-4 sm:mt-auto"
                     asChild
                 >
                     <a href="/coming-soon">Login</a>
@@ -43,12 +43,12 @@ export function ServiceOptions() {
                 </Button>
                 </div>
                 {/* Decorative Image */}
-                <div className="">
+                <div className="flex items-center">
                 <Image
                     src="/images/service0ptions/self-service.png"
                     alt=""
-                    width={400}
-                    height={351}
+                    width={236}
+                    height={236}
                     className="object-contain"
                 />
                 </div>
@@ -56,7 +56,7 @@ export function ServiceOptions() {
           </div>
 
           {/* Managed Solution Card */}
-          <div className="bg-white rounded-[5px] p-8 flex-1 max-w-150 h-[351px] relative">
+          <div className="bg-background rounded-[5px] p-8 flex-1 max-w-150 h-auto sm:h-96 relative">
             <div className="inline-flex flex-col justify-between h-full">
               <h3 className="text-[3rem] font-bold text-black">
                 Managed Solution
@@ -64,7 +64,7 @@ export function ServiceOptions() {
               <Button 
                 variant="secondary-primary-outline" 
                 size="default"
-                className="w-fit"
+                className="w-fit mt-4 sm:mt-auto"
                 asChild
               >
                 <a href="/coming-soon">Contact Us</a>

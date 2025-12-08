@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // 1. Primary button - magenta background with white text (from Figma design)
-        primary: "bg-primary text-white hover:bg-white hover:text-black",
+        primary: "bg-primary text-white hover:bg-background hover:text-black",
         
         // 2. Secondary button - white background with black text
-        secondary: "bg-white text-black hover:bg-primary/90 hover:border-primary hover:text-white",
+        secondary: "bg-background text-black hover:bg-primary/90 hover:border-primary hover:text-white",
         
         // 3. Transparent button - transparent background with white text and white border
-        transparent: "bg-transparent text-white border-1 border-white hover:bg-white/10 hover:text-black hover:bg-white",
+        transparent: "bg-transparent text-white border-1 border-white hover:bg-background/10 hover:text-black hover:bg-background",
         
         // 4. Secondary button with primary color border
         "secondary-primary-outline": "bg-transparent border-1 border-primary hover:bg-primary/10",

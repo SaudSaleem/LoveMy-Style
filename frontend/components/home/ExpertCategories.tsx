@@ -33,12 +33,12 @@ export function ExpertCategories() {
           {categories.map((category) => (
             <button
               key={category}
-              className="backdrop-blur-[12.5px] bg-black/16 border border-white rounded-full px-7 py-2.5 text-white text-xl font-medium hover:bg-black/30 transition-all"
+              className="backdrop-blur-[12.5px] bg-foreground/16 border border-white rounded-full px-7 py-2.5 text-white text-xl font-medium hover:bg-foreground/30 transition-all"
             >
               {category}
             </button>
           ))}
-          <button className="backdrop-blur-[12.5px] bg-black/16 border border-white rounded-full px-7 py-2.5 text-white text-xl font-medium hover:bg-black/30 transition-all">
+          <button className="backdrop-blur-[12.5px] bg-foreground/16 border border-white rounded-full px-7 py-2.5 text-white text-xl font-medium hover:bg-foreground/30 transition-all">
             + More
           </button>
         </div>

@@ -15,10 +15,11 @@ const hireTalentColumn1 = [
   "Hire a Fashion Buyer",
   "Hire a Fashion Designer",
   "Hire a Fashion Garment Technologist",
+  "Hire a Fashion Marketing Expert",
+  "Hire a Fashion Social Media Manager",
 ];
 
 const hireTalentColumn2 = [
-  "Hire a Fashion Marketing Expert",
   "Hire a Fashion Merchandiser",
   "Hire a Fashion Production Manager",
   "Hire a Fashion E-Commerce Manager",
@@ -28,7 +29,6 @@ const hireTalentColumn2 = [
   "Hire a Fashion Website Developer",
   "Hire a Fashion Shopify Developer",
   "Hire a Fashion Graphic Designer",
-  "Hire a Fashion Social Media Manager",
 ];
 
 const hireTalentColumn3 = [
@@ -54,11 +54,11 @@ const aboutLinks = [
 
 export function Footer() {
   return (
-    <footer className="bg-black text-white py-20 px-24">
-      <div className="max-w-[1800px] mx-auto">
+    <footer className="bg-foreground text-white sm:py-20 sm:px-24 py-10 px-12">
+      <div className="max-w-452 mx-auto">
         <div className="flex justify-between items-start gap-10 flex-wrap sm:flex-nowrap">
           {/* Left Side - Hire Talent Columns */}
-          <div className="flex flex-wrap sm:flex-nowrap gap-20">
+          <div className="flex flex-wrap sm:flex-nowrap gap-0 sm:gap-20">
             {/* Column 1 */}
             <div className="flex flex-col gap-6 w-100">
               <h3 className="text-2xl font-bold mb-2">
@@ -80,7 +80,7 @@ export function Footer() {
 
             {/* Column 2 */}
             <div className="flex flex-col gap-6 w-100">
-              <h3 className="text-2xl font-bold mb-2 opacity-0">
+              <h3 className="text-2xl font-bold mb-2 opacity-0 hidden sm:block">
                 .
               </h3>
               <nav className="flex flex-col text-2xl font-medium gap-4">
@@ -99,7 +99,7 @@ export function Footer() {
 
             {/* Column 3 */}
             <div className="flex flex-col gap-6 w-100">
-              <h3 className="text-2xl font-bold mb-2 opacity-0">
+              <h3 className="text-2xl font-bold mb-2 opacity-0 hidden sm:block">
                 .
               </h3>
               <nav className="flex flex-col text-2xl font-medium gap-4">

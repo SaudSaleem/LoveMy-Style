@@ -29,7 +29,7 @@ export function VideoSection() {
         preload="metadata"
         poster="/images/thumbnail/thumbnail.png"
       >
-        <source src="/videos/LoveMyFashionVideo.mp4" type="video/mp4" />
+        <source src="/videos/lovemy-fashion-video.mp4" type="video/mp4" />
       </video>
 
       {/* Play Button Overlay */}
@@ -39,7 +39,7 @@ export function VideoSection() {
       >
         {!isPlaying && (
           <button
-            className="w-[75px] h-[75px] bg-white/90 hover:bg-white rounded-full flex items-center justify-center transition-all shadow-lg hover:scale-110"
+            className="w-[75px] h-[75px] bg-background/90 hover:bg-background rounded-full flex items-center justify-center transition-all shadow-lg hover:scale-110"
             aria-label="Play video"
           >
             <Play className="w-8 h-8 text-black fill-black ml-1" />

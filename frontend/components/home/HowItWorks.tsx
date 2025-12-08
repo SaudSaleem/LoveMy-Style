@@ -4,11 +4,11 @@ import Image from "next/image";
 
 export function HowItWorks() {
   return (
-    <section className="bg-black py-20 pb-32 px-10 sm:px-80">
+    <section className="bg-foreground py-20 pb-32 px-10 sm:px-80">
       <div className="max-w-400 mx-auto flex flex-col items-center gap-10">
         {/* Header */}
         <div className="text-center text-white max-w-220">
-          <h2 className="text-5xl font-bold mb-5">
+          <h2 className="text-[3.125rem] font-bold mb-5">
             Find an Expert or Consultant.
           </h2>
           <p className="text-2xl font-medium max-w-5xl mx-auto">

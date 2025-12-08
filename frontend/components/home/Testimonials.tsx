@@ -85,7 +85,7 @@ const testimonials: Testimonial[] = [
 
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <div className="bg-white/8 border border-[rgba(49,65,88,0.5)] rounded-3xl p-10 flex flex-col gap-5">
+    <div className="bg-background/8 border border-[rgba(49,65,88,0.5)] rounded-3xl p-10 flex flex-col gap-5">
       {/* Trustpilot Badge */}
       {testimonial.isTrustpilot && (
         <div className="flex items-center gap-2">
@@ -130,7 +130,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 export function Testimonials() {
 
   return (
-    <section className="bg-black  overflow-hidden">
+    <section className="bg-foreground  overflow-hidden">
       <div className="max-w-412 mx-auto border border-primary rounded-[10px] py-20 px-12">
         {/* Header */}
         <div className="text-center text-white mb-20">
@@ -143,9 +143,9 @@ export function Testimonials() {
         </div>
 
         {/* Testimonials Grid - Masonry Layout */}
-        <div className="flex flex-wrap gap-8 pt-16 justify-between">
+        <div className="flex flex-wrap gap-8 sm:pt-16 justify-between">
           {testimonials.map((testimonial, colIndex) => (
-            <div key={colIndex} className="flex flex-col gap-8 w-88">
+            <div key={colIndex} className="flex flex-col gap-8 w-full sm:w-88">
                 <TestimonialCard key={testimonial.id} testimonial={testimonial} />
 
             </div>
