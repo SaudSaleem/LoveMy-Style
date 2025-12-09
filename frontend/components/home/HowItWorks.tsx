@@ -24,7 +24,14 @@ export function HowItWorks() {
             alt="How it works: Create Your Profile, Find what you need, Make a secure Payment"
             width={1955}
             height={250}
-            className="w-full max-w-488 mx-auto h-auto"
+            className="w-full max-w-488 mx-auto h-auto hidden sm:block"
+          />
+          <Image
+            src="/images/general/usage-example-mobile.png"
+            alt="How it works: Create Your Profile, Find what you need, Make a secure Payment"
+            width={375}
+            height={250}
+            className="w-full max-w-488 mx-auto h-auto block sm:hidden"
           />
         </div>
       </div>

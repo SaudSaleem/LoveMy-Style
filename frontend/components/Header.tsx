@@ -31,7 +31,7 @@ export function Header() {
     <header
       className={cn(
         "w-full transition-all duration-300 ease-in-out",
-        "flex items-center justify-between px-6 py-10 z-50",
+        "flex items-center justify-between px-6 py-10 sm:px-12 z-50",
         isHomePage
           ? "absolute top-0 left-0 bg-linear-to-b from-black/40 to-transparent text-white"
           : "relative bg-foreground text-white border-b border-gray-800"
