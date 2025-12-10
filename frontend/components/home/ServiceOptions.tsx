@@ -61,6 +61,9 @@ export function ServiceOptions() {
               <h3 className="text-[3rem] font-bold text-black">
                 Managed Solution
               </h3>
+              <p  className="text-[1.1rem] font-medium text-black max-w-120 leading-normal">
+              Come to us with your budget, strategy & company hierarchy and we will work with you to fill skills gaps, strengthen departments & add skilled leadership where needed.
+              </p>
               <Button 
                 variant="secondary-primary-outline" 
                 size="default"

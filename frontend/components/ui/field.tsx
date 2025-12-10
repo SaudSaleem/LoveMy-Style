@@ -107,32 +107,62 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+const fieldLabelVariants = cva(
+  "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50",
+  {
+    variants: {
+      variant: {
+        default: [
+          "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4",
+          "has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:border-primary dark:has-data-[state=checked]:bg-primary/10",
+        ],
+        light: "text-white font-medium text-base leading-6",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
 function FieldLabel({
   className,
+  variant,
   ...props
-}: React.ComponentProps<typeof Label>) {
+}: React.ComponentProps<typeof Label> & VariantProps<typeof fieldLabelVariants>) {
   return (
     <Label
       data-slot="field-label"
-      className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50",
-        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4",
-        "has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:border-primary dark:has-data-[state=checked]:bg-primary/10",
-        className
-      )}
+      className={cn(fieldLabelVariants({ variant }), className)}
       {...props}
     />
   )
 }
 
-function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
+const fieldTitleVariants = cva(
+  "flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
+  {
+    variants: {
+      variant: {
+        default: "",
+        light: "text-white text-base leading-6",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+function FieldTitle({ 
+  className, 
+  variant,
+  ...props 
+}: React.ComponentProps<"div"> & VariantProps<typeof fieldTitleVariants>) {
   return (
     <div
       data-slot="field-label"
-      className={cn(
-        "flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
-        className
-      )}
+      className={cn(fieldTitleVariants({ variant }), className)}
       {...props}
     />
   )
@@ -236,7 +266,11 @@ function FieldError({
 
 export {
   Field,
+  fieldVariants,
   FieldLabel,
+  fieldLabelVariants,
+  FieldTitle,
+  fieldTitleVariants,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -244,5 +278,4 @@ export {
   FieldSeparator,
   FieldSet,
   FieldContent,
-  FieldTitle,
 }

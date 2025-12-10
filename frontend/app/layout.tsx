@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 // 1. Import Montserrat here
 import { Montserrat, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { FooterBottom } from "@/components/FooterBottom";
 
 // 2. Configure Montserrat
 const montserrat = Montserrat({
@@ -48,10 +45,7 @@ export default function RootLayout({
         // 4. Add the Montserrat variable here
         className={`${montserrat.variable} ${geistMono.variable} antialiased`}
       >
-        <Header />
         {children}
-        <Footer />
-        <FooterBottom />
       </body>
     </html>
   );

@@ -30,7 +30,7 @@ const bottomLinks = [
 
 export function FooterBottom() {
   return (
-    <div className="bg-background">
+    <div className="bg-background" id="footer-bottom">
       {/* Top Section */}
       <div className="px-10 sm:px-24 py-7 sm:py-14 flex items-center justify-between flex-wrap sm:flex-nowrap gap-5 sm:gap-0">
         {/* Logo */}
