@@ -2,11 +2,11 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
+import { Mail, CheckCircle2, AlertCircle } from "lucide-react"
 
 export default function ComingSoon() {
   const [formData, setFormData] = useState({
@@ -15,11 +15,54 @@ export default function ComingSoon() {
     email: "",
     company: "",
   })
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Handle form submission
-    console.log("Form submitted:", formData)
+    setIsLoading(true)
+    setError(null)
+    setSuccess(false)
+    setFieldErrors({})
+
+    try {
+      const response = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        if (data.errors) {
+          // Handle field-specific errors from Zod validation
+          const errors: Record<string, string> = {}
+          data.errors.forEach((err: { field: string; message: string }) => {
+            errors[err.field] = err.message
+          })
+          setFieldErrors(errors)
+        } else {
+          setError(data.error || 'Something went wrong')
+        }
+      } else {
+        setSuccess(true)
+        setFormData({
+          firstName: "",
+          surname: "",
+          email: "",
+          company: "",
+        })
+      }
+    } catch (err) {
+      setError('Failed to connect to the server. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -52,7 +95,7 @@ export default function ComingSoon() {
         </div>
 
         {/* Main Content */}
-        <div className="flex flex-col items-center gap-16 max-w-[73.75rem] w-full">
+        <div className="flex flex-col items-center gap-16 max-w-295 w-full">
           {/* Coming Soon Badge */}
           <Button
             variant="primary"
@@ -97,6 +140,24 @@ export default function ComingSoon() {
             <span className="font-bold">LoveMy Fashion</span>
           </p>
 
+          {/* Success Message */}
+          {success && (
+            <div className="flex items-center gap-2 p-4 bg-green-500/20 border border-green-500/50 rounded-lg">
+              <CheckCircle2 className="w-5 h-5 text-green-400" />
+              <p className="text-sm font-medium text-green-100">
+                Successfully subscribed! Check your email for confirmation.
+              </p>
+            </div>
+          )}
+
+          {/* Error Message */}
+          {error && (
+            <div className="flex items-center gap-2 p-4 bg-red-500/20 border border-red-500/50 rounded-lg">
+              <AlertCircle className="w-5 h-5 text-red-400" />
+              <p className="text-sm font-medium text-red-100">{error}</p>
+            </div>
+          )}
+
           {/* Form */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <Field>
@@ -105,10 +166,16 @@ export default function ComingSoon() {
                 variant="glassmorphic"
                 placeholder="Enter your first name"
                 value={formData.firstName}
-                onChange={(e) =>
+                onChange={(e) => {
                   setFormData({ ...formData, firstName: e.target.value })
-                }
+                  if (fieldErrors.firstName) {
+                    setFieldErrors({ ...fieldErrors, firstName: '' })
+                  }
+                }}
               />
+              {fieldErrors.firstName && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.firstName}</p>
+              )}
             </Field>
 
             <Field>
@@ -117,10 +184,16 @@ export default function ComingSoon() {
                 variant="glassmorphic"
                 placeholder="Enter your surname"
                 value={formData.surname}
-                onChange={(e) =>
+                onChange={(e) => {
                   setFormData({ ...formData, surname: e.target.value })
-                }
+                  if (fieldErrors.surname) {
+                    setFieldErrors({ ...fieldErrors, surname: '' })
+                  }
+                }}
               />
+              {fieldErrors.surname && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.surname}</p>
+              )}
             </Field>
 
             <Field>
@@ -130,10 +203,16 @@ export default function ComingSoon() {
                 type="email"
                 placeholder="your.email@example.com"
                 value={formData.email}
-                onChange={(e) =>
+                onChange={(e) => {
                   setFormData({ ...formData, email: e.target.value })
-                }
+                  if (fieldErrors.email) {
+                    setFieldErrors({ ...fieldErrors, email: '' })
+                  }
+                }}
               />
+              {fieldErrors.email && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.email}</p>
+              )}
             </Field>
 
             <Field>
@@ -142,10 +221,16 @@ export default function ComingSoon() {
                 variant="glassmorphic"
                 placeholder="Enter your company name"
                 value={formData.company}
-                onChange={(e) =>
+                onChange={(e) => {
                   setFormData({ ...formData, company: e.target.value })
-                }
+                  if (fieldErrors.company) {
+                    setFieldErrors({ ...fieldErrors, company: '' })
+                  }
+                }}
               />
+              {fieldErrors.company && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.company}</p>
+              )}
             </Field>
 
             <Button
@@ -153,8 +238,9 @@ export default function ComingSoon() {
               variant="primary"
               size="default"
               className="w-full h-12 mt-0"
+              disabled={isLoading}
             >
-              Subscribe
+              {isLoading ? 'Subscribing...' : 'Subscribe'}
       </Button>
           </form>
         </Card>

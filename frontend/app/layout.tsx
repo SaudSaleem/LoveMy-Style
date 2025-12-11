@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-// 1. Import Montserrat here
 import { Montserrat, Geist_Mono } from "next/font/google";
 import "./globals.css";
+
+import { Toaster } from "@/components/ui/sonner"
 
 // 2. Configure Montserrat
 const montserrat = Montserrat({
@@ -46,6 +47,7 @@ export default function RootLayout({
         className={`${montserrat.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <Toaster />
       </body>
     </html>
   );
