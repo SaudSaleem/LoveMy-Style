@@ -9,10 +9,10 @@ export default function WithLayoutLayout({
 }) {
   return (
     <>
-      <Header />
+      {/* <Header /> */}
       {children}
-      <Footer />
-      <FooterBottom />
+      {/* <Footer />
+      <FooterBottom /> */}
     </>
   )
 }
