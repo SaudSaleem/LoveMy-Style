@@ -14,6 +14,8 @@ export default function ComingSoon() {
     surname: "",
     email: "",
     company: "",
+    mobileNumber: "",
+    message: "",
   })
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -56,6 +58,8 @@ export default function ComingSoon() {
           surname: "",
           email: "",
           company: "",
+          mobileNumber: "",
+          message: "",
         })
       }
     } catch (err) {
@@ -84,7 +88,7 @@ export default function ComingSoon() {
       {/* Content Container */}
       <div className="relative z-10 flex flex-col items-center h-full px-4">
         {/* Logo */}
-        <div className="mt-20 mb-10">
+        <div className="sm:mt-20 mt-10 mb-10">
           <Image
             src="/images/logos/LoveMyFashion-white.png"
             alt="LoveMy Fashion"
@@ -105,16 +109,16 @@ export default function ComingSoon() {
 
           {/* Text Content Grid */}
           <div className="relative w-full max-w-295 text-center text-white">
-            <h1 className="text-[3.75rem] font-bold max-w-212 mx-auto" style={{ lineHeight: 'normal' }}>
+            <h1 className="text-[2.75rem] sm:text-[3.75rem] font-bold max-w-212 mx-auto" style={{ lineHeight: 'normal' }}>
               Hire the Industry&apos;s Experts. On Demand.
             </h1>
-            <h2 className="text-[1.75rem] font-bold mt-7">
+            <h2 className="text-[1.5rem] sm:text-[1.75rem] font-bold mt-7">
               Book One Consultant For Hours, Or a Whole Team
             </h2>
-            <p className="text-[1.5rem] font-bold leading-normal tracking-[0.45rem] uppercase mt-7">
+            <p className="text-[1.125rem] sm:text-[1.5rem] font-bold leading-normal tracking-[0.45rem] uppercase mt-7">
               DEMOCRATISING INDUSTRY EXPERTISE FOR ALL
             </p>
-            <p className="text-[1.5rem] font-medium max-w-295 mx-auto mt-7">
+            <p className="text-base sm:text-[1.5rem] font-medium max-w-295 mx-auto mt-7">
               LoveMy Fashion is a network uniting the top 25% of fashion professionals — from C-suite leaders to designers, buyers, marketers, supply chain experts & more. Brands and Retailers (£1–20m), use it to boost their revenue, profit, and business value.
             </p>
           </div>
@@ -130,7 +134,7 @@ export default function ComingSoon() {
               <Mail className="w-7 h-7 text-primary" />
      
             <h3 className="text-[1.4375rem] font-bold text-white text-center">
-              Subscribe to Our Newsletter
+               Register Your Interest
             </h3>
           </div>
 
@@ -161,7 +165,9 @@ export default function ComingSoon() {
           {/* Form */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <Field>
-              <FieldLabel variant="light">First Name:</FieldLabel>
+              <FieldLabel variant="light">
+                First Name <span className="text-red-400">*</span>
+              </FieldLabel>
               <Input
                 variant="glassmorphic"
                 placeholder="Enter your first name"
@@ -172,6 +178,7 @@ export default function ComingSoon() {
                     setFieldErrors({ ...fieldErrors, firstName: '' })
                   }
                 }}
+                required
               />
               {fieldErrors.firstName && (
                 <p className="text-xs text-red-400 mt-1">{fieldErrors.firstName}</p>
@@ -179,7 +186,9 @@ export default function ComingSoon() {
             </Field>
 
             <Field>
-              <FieldLabel variant="light">Surname:</FieldLabel>
+              <FieldLabel variant="light">
+                Surname <span className="text-red-400">*</span>
+              </FieldLabel>
               <Input
                 variant="glassmorphic"
                 placeholder="Enter your surname"
@@ -190,6 +199,7 @@ export default function ComingSoon() {
                     setFieldErrors({ ...fieldErrors, surname: '' })
                   }
                 }}
+                required
               />
               {fieldErrors.surname && (
                 <p className="text-xs text-red-400 mt-1">{fieldErrors.surname}</p>
@@ -197,7 +207,9 @@ export default function ComingSoon() {
             </Field>
 
             <Field>
-              <FieldLabel variant="light">Email Address:</FieldLabel>
+              <FieldLabel variant="light">
+                Email Address <span className="text-red-400">*</span>
+              </FieldLabel>
               <Input
                 variant="glassmorphic"
                 type="email"
@@ -209,6 +221,7 @@ export default function ComingSoon() {
                     setFieldErrors({ ...fieldErrors, email: '' })
                   }
                 }}
+                required
               />
               {fieldErrors.email && (
                 <p className="text-xs text-red-400 mt-1">{fieldErrors.email}</p>
@@ -216,7 +229,9 @@ export default function ComingSoon() {
             </Field>
 
             <Field>
-              <FieldLabel variant="light">Company:</FieldLabel>
+              <FieldLabel variant="light">
+                Company <span className="text-red-400">*</span>
+              </FieldLabel>
               <Input
                 variant="glassmorphic"
                 placeholder="Enter your company name"
@@ -227,9 +242,50 @@ export default function ComingSoon() {
                     setFieldErrors({ ...fieldErrors, company: '' })
                   }
                 }}
+                required
               />
               {fieldErrors.company && (
                 <p className="text-xs text-red-400 mt-1">{fieldErrors.company}</p>
+              )}
+            </Field>
+
+            <Field>
+              <FieldLabel variant="light">
+                Mobile Number <span className="text-red-400">*</span>
+              </FieldLabel>
+              <Input
+                variant="glassmorphic"
+                type="tel"
+                placeholder="+44 123 456 7890"
+                value={formData.mobileNumber}
+                onChange={(e) => {
+                  setFormData({ ...formData, mobileNumber: e.target.value })
+                  if (fieldErrors.mobileNumber) {
+                    setFieldErrors({ ...fieldErrors, mobileNumber: '' })
+                  }
+                }}
+                required
+              />
+              {fieldErrors.mobileNumber && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.mobileNumber}</p>
+              )}
+            </Field>
+
+            <Field>
+              <FieldLabel variant="light">Message (Optional)</FieldLabel>
+              <textarea
+                className="w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent resize-none min-h-[100px]"
+                placeholder="Tell us more about your needs..."
+                value={formData.message}
+                onChange={(e) => {
+                  setFormData({ ...formData, message: e.target.value })
+                  if (fieldErrors.message) {
+                    setFieldErrors({ ...fieldErrors, message: '' })
+                  }
+                }}
+              />
+              {fieldErrors.message && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.message}</p>
               )}
             </Field>
 

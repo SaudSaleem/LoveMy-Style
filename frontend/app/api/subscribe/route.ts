@@ -10,9 +10,13 @@ mailchimp.setConfig({
 // Zod validation schema
 const subscribeSchema = z.object({
   email: z.string().email('Invalid email address'),
-  firstName: z.string().min(1, 'First name is required').optional(),
-  surname: z.string().min(1, 'Surname is required').optional(),
-  company: z.string().optional(),
+  firstName: z.string().min(1, 'First name is required'),
+  surname: z.string().min(1, 'Surname is required'),
+  company: z.string().min(1, 'Company is required'),
+  mobileNumber: z.string()
+    .min(10, 'Mobile number must be at least 10 digits')
+    .regex(/^[+]?[\d\s\-()]+$/, 'Invalid mobile number format'),
+  message: z.string().optional(),
 });
 
 export async function POST(request: Request) {
@@ -35,13 +39,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, firstName, surname, company } = validationResult.data;
+    const { email, firstName, surname, company, mobileNumber, message } = validationResult.data;
 
     // Prepare merge fields for Mailchimp
     const mergeFields: any = {};
     if (firstName) mergeFields.FNAME = firstName;
     if (surname) mergeFields.LNAME = surname;
     if (company) mergeFields.COMPANY = company;
+    if (mobileNumber) mergeFields.PHONE = mobileNumber;
+    if (message) mergeFields.MESSAGE = message;
 
     await mailchimp.lists.addListMember(process.env.MAILCHIMP_AUDIENCE_ID!, {
       email_address: email,
