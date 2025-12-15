@@ -18,6 +18,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 vercel --prod
 
-## URL
+## Live URL
 https://lovemy.fashion/
-https://lovemyfashion-q4yjp9041-saud-saleems-projects.vercel.app 
+
+## Development URL
+https://lovemyfashion-git-dev-saud-saleems-projects.vercel.app/
