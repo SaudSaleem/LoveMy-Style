@@ -53,7 +53,7 @@ export function AuthTabs({ defaultTab = "login" }: AuthTabsProps) {
 
             {/* Login Tab Content */}
             <TabsContent value="login" className="mt-0">
-                <form className="flex flex-col gap-12">
+                <form className="flex flex-col gap-6">
                 {/* Email Field */}
                 <div className="flex flex-col gap-3">
                     <Label htmlFor="email" variant="auth">
@@ -105,7 +105,7 @@ export function AuthTabs({ defaultTab = "login" }: AuthTabsProps) {
 
             {/* Signup Tab Content */}
             <TabsContent value="signup" className="mt-0">
-                <form className="flex flex-col gap-12">
+                <form className="flex flex-col gap-6">
                 {/* User Type Select */}
                 <div className="flex flex-col gap-3">
                     <Label htmlFor="userType" variant="auth">
@@ -114,7 +114,7 @@ export function AuthTabs({ defaultTab = "login" }: AuthTabsProps) {
                     <Select>
                     <SelectTrigger 
                         id="userType"
-                        className="bg-background/20 border border-foreground/10 h-[3.8rem] px-6 py-4 rounded-[10px] text-background text-lg font-medium focus-visible:ring-2 focus-visible:ring-background/40 w-full data-placeholder:text-background/50"
+                        variant="transparent"
                     >
                         <SelectValue placeholder="Select user type" />
                     </SelectTrigger>
