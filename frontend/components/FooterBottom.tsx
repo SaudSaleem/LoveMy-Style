@@ -25,7 +25,7 @@ const bottomLinks = [
   { label: "Privacy Policy", href: "/privacy", fallback: "/coming-soon" },
   { label: "Website Terms", href: "/terms", fallback: "/coming-soon" },
   { label: "Sitemap", href: "/sitemap", fallback: "/coming-soon" },
-  { label: "Login/Sign Up", href: "/login", fallback: "/coming-soon" },
+  { label: "Login/Sign Up", href: "/login", fallback: "/login" },
 ];
 
 export function FooterBottom() {

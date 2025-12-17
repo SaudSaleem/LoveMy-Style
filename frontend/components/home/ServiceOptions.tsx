@@ -38,7 +38,7 @@ export function ServiceOptions() {
                     className="w-fit mt-4 sm:mt-auto"
                     asChild
                 >
-                    <a href="/coming-soon">Login</a>
+                    <a href="/login">Login</a>
                     
                 </Button>
                 </div>

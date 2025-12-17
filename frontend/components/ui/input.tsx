@@ -9,18 +9,24 @@ const inputVariants = cva(
     variants: {
       variant: {
         default: [
-          "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input h-9 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs",
-          "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium",
+          "bg-background text-foreground placeholder:text-muted-foreground",
+          "border border-input rounded-md",
+          "h-9 px-3 py-1 text-sm font-medium",
+          "shadow-xs",
           "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
           "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-          "md:text-sm",
+        ],
+        transparent: [
+          "bg-background/20 text-background placeholder:text-background/50",
+          "border border-foreground/10 rounded-[10px]",
+          "h-[3.8rem] px-6 py-4 text-lg font-medium",
+          "focus-visible:ring-2 focus-visible:ring-background/40",
         ],
         glassmorphic: [
           "bg-white/20 text-white placeholder:text-white/50",
-          "h-12 px-4 py-3 rounded-[10px]",
-          "text-base font-normal",
-          "border-0",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+          "border border-black/10 rounded-[10px]",
+          "h-12 px-4 py-3 text-base font-normal",
+          "focus-visible:ring-2 focus-visible:ring-white/40",
         ],
       },
     },

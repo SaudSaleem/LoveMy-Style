@@ -1,0 +1,23 @@
+# Project Context
+- This is a Next.js project using Tailwind CSS and TypeScript.
+- We use Shadcn UI for components.
+
+# Coding Style
+- Always use functional components with arrow functions.
+- Prefer `interface` over `type` for definitions.
+- Keep components small and reusable.
+- **Units:** Always use `rem` instead of `px` for spacing and sizing.
+
+# Styling & Colors (Strict)
+- **No Hardcoded Colors:** Never use raw colors like `white`, `black`, or hex codes (e.g., `#ff0099`).
+- **Semantic Tokens:**
+  - For white/base backgrounds: Use `bg-background`.
+  - For black/dark backgrounds: Use `bg-foreground`.
+  - For text: Use `text-foreground` (or `text-background` if on dark).
+  - For brand/accent colors (e.g., pink): Use `bg-primary` or `text-primary`.
+- **CSS Strategy:** Do not use standard CSS files or modules; always use Tailwind utility classes.
+
+# Components & Behavior
+- **Shadcn UI First:** Always check if a Shadcn component exists for the task before building from scratch. I you dont find shadcn component name install it using: npx shadcn@latest add [component-name]
+- **Extending Components:** If a specific style is needed, update the Shadcn component `variants` (in `cva`) or props instead of overriding styles locally.
+- **Responsiveness:** If I ask for a UI change, always check and implement mobile responsiveness.
