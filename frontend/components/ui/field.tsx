@@ -129,7 +129,7 @@ function FieldLabel({
   className,
   variant,
   ...props
-}: React.ComponentProps<typeof Label> & VariantProps<typeof fieldLabelVariants>) {
+}: Omit<React.ComponentProps<typeof Label>, 'variant'> & VariantProps<typeof fieldLabelVariants>) {
   return (
     <Label
       data-slot="field-label"
