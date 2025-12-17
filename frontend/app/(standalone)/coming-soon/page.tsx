@@ -15,6 +15,7 @@ export default function ComingSoon() {
     email: "",
     company: "",
     mobileNumber: "",
+    userType: "",
     message: "",
   })
   const [isLoading, setIsLoading] = useState(false)
@@ -59,6 +60,7 @@ export default function ComingSoon() {
           email: "",
           company: "",
           mobileNumber: "",
+          userType: "",
           message: "",
         })
       }
@@ -268,6 +270,55 @@ export default function ComingSoon() {
               />
               {fieldErrors.mobileNumber && (
                 <p className="text-xs text-red-400 mt-1">{fieldErrors.mobileNumber}</p>
+              )}
+            </Field>
+
+            <Field>
+              <FieldLabel variant="light">
+                Are you interested as an Expert or a Client? <span className="text-red-400">*</span>
+              </FieldLabel>
+              <div className="flex gap-6 mt-2">
+                <label className="flex items-center gap-2 cursor-pointer group">
+                  <input
+                    type="radio"
+                    name="userType"
+                    value="expert"
+                    checked={formData.userType === 'expert'}
+                    onChange={(e) => {
+                      setFormData({ ...formData, userType: e.target.value })
+                      if (fieldErrors.userType) {
+                        setFieldErrors({ ...fieldErrors, userType: '' })
+                      }
+                    }}
+                    className="w-5 h-5 text-primary bg-white/10 border-white/30 focus:ring-primary/50 focus:ring-2 cursor-pointer"
+                    required
+                  />
+                  <span className="text-white font-medium group-hover:text-primary transition-colors">
+                    Expert
+                  </span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer group">
+                  <input
+                    type="radio"
+                    name="userType"
+                    value="client"
+                    checked={formData.userType === 'client'}
+                    onChange={(e) => {
+                      setFormData({ ...formData, userType: e.target.value })
+                      if (fieldErrors.userType) {
+                        setFieldErrors({ ...fieldErrors, userType: '' })
+                      }
+                    }}
+                    className="w-5 h-5 text-primary bg-white/10 border-white/30 focus:ring-primary/50 focus:ring-2 cursor-pointer"
+                    required
+                  />
+                  <span className="text-white font-medium group-hover:text-primary transition-colors">
+                    Client
+                  </span>
+                </label>
+              </div>
+              {fieldErrors.userType && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.userType}</p>
               )}
             </Field>
 

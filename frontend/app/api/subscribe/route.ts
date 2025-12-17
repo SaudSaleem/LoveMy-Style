@@ -16,6 +16,9 @@ const subscribeSchema = z.object({
   mobileNumber: z.string()
     .min(10, 'Mobile number must be at least 10 digits')
     .regex(/^[+]?[\d\s\-()]+$/, 'Invalid mobile number format'),
+  userType: z.enum(['expert', 'client'], {
+    message: 'Please select whether you are interested as an Expert or Client'
+  }),
   message: z.string().optional(),
 });
 
@@ -39,7 +42,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, firstName, surname, company, mobileNumber, message } = validationResult.data;
+    const { email, firstName, surname, company, mobileNumber, userType, message } = validationResult.data;
 
     // Prepare merge fields for Mailchimp
     const mergeFields: any = {};
@@ -47,6 +50,7 @@ export async function POST(request: Request) {
     if (surname) mergeFields.LNAME = surname;
     if (company) mergeFields.COMPANY = company;
     if (mobileNumber) mergeFields.PHONE = mobileNumber;
+    if (userType) mergeFields.USERTYPE = userType.charAt(0).toUpperCase() + userType.slice(1);
     if (message) mergeFields.MESSAGE = message;
 
     await mailchimp.lists.addListMember(process.env.MAILCHIMP_AUDIENCE_ID!, {
