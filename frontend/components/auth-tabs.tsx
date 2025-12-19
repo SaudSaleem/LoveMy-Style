@@ -174,7 +174,7 @@ export function AuthTabs({ defaultTab = "login" }: AuthTabsProps) {
       })
     } catch (error: any) {
       console.error("Signup error:", error)
-      const errorMessage = error.message || "An unexpected error occurred. Please try again."
+      const errorMessage = error.data?.errors[0]?.title || "An unexpected error occurred. Please try again."
       toast.error(errorMessage)
     } finally {
       setIsLoading(false)
