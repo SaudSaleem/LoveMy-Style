@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
+import { Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Loader2, CheckCircle2, XCircle } from "lucide-react"
 import { clientSdk } from "@/lib/sharetribe.client"
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [status, setStatus] = React.useState<"loading" | "success" | "error">("loading")
@@ -116,5 +117,25 @@ export default function VerifyEmailPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-foreground flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md">
+          <div className="bg-background/10 backdrop-blur-md border border-background/20 rounded-[10px] shadow-[0px_4px_64px_0px_rgba(0,0,0,0.5)] p-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <Loader2 className="w-16 h-16 text-background animate-spin mb-6" />
+              <h1 className="text-background text-2xl font-bold mb-4">Loading...</h1>
+              <p className="text-background/80 text-base leading-relaxed">Please wait...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    }>
+      <VerifyEmailContent />
+    </Suspense>
   )
 }
