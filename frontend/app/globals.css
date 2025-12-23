@@ -44,6 +44,8 @@ body, * {
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4xl: 2286px;
 }
 
 :root {
@@ -114,6 +116,7 @@ body, * {
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  
 }
 
 @layer base {
@@ -140,7 +143,6 @@ body, * {
     cursor: pointer;
   }
 }
-
 @layer utilities {
   .shadow-primary {
     box-shadow: 0 0 0 3px #ED127B, 0 4px 12px 0 rgba(237, 18, 123, 0.40);

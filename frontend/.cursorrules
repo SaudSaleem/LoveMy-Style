@@ -6,6 +6,7 @@
 - Always use functional components with arrow functions.
 - Prefer `interface` over `type` for definitions.
 - Keep components small and reusable.
+- Use icons from lucide-react
 - **Units:** Always use `rem` instead of `px` for spacing and sizing.
 
 # Styling & Colors (Strict)
