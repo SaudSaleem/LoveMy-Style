@@ -1,6 +1,6 @@
 "use client"
 
-import { StepperSidebar, Step, StepNavigation, StepDetails, StepPricing } from "@/components/post-listing"
+import { StepperSidebar, Step, StepNavigation, StepDetails, StepPricing, StepAvailability } from "@/components/post-listing"
 import { FileText, Images, DollarSign, Calendar, Link2, CheckCircle } from "lucide-react"
 import { useState } from "react"
 
@@ -13,6 +13,7 @@ export default function PostListingPage() {
     const [subcategory, setSubcategory] = useState("")
     const [description, setDescription] = useState("")
     const [pricePerHour, setPricePerHour] = useState("")
+    const [defaultSchedule, setDefaultSchedule] = useState<any>(null)
 
     const steps: Step[] = [
         {
@@ -90,10 +91,10 @@ export default function PostListingPage() {
 
                     {/* Step 3: Availability */}
                     {activeStep === 3 && (
-                        <div>
-                            <h1 className="text-6xl font-bold text-foreground mb-17">Availability</h1>
-                            <p className="text-muted-foreground">Availability form will be implemented next.</p>
-                        </div>
+                        <StepAvailability
+                            defaultSchedule={defaultSchedule}
+                            onDefaultScheduleChange={setDefaultSchedule}
+                        />
                     )}
 
                     {/* Step 4: Photos */}
