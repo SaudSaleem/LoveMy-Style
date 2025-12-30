@@ -25,7 +25,7 @@ export const StepNavigation = ({
   return (
     <div className="w-full">
       {/* Navigation Buttons */}
-      <div className="flex items-center justify-between gap-4 mb-6">
+      <div className="flex items-center justify-between gap-4 mb-6 mt-6">
         <Button
           variant="outline"
           onClick={onBack}
