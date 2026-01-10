@@ -1,0 +1,993 @@
+Own listings
+API prefix
+
+/v1/api/own_listings/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "published",
+      title: "Peugeot eT101",
+      availabilityPlan: {
+        type: "availability-plan/day",
+        entries: [
+          {
+            dayOfWeek: "mon",
+            seats: 1
+          },
+          {
+            dayOfWeek: "tue",
+            seats: 0
+          },
+          {
+            dayOfWeek: "fri",
+            seats: 7
+          }
+        ]
+      },
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {
+        promoted: true
+      },
+      price: Money {amount: 1590, currency: "USD"}
+    }
+  }
+}
+The ownListing API resource type represents information about a listing that is visible to its author. The ownListing resource attributes are a superset of the listing resource attributes.
+
+All /own_listings/* API endpoints require an authenticated user access token.
+ownListing resource format
+Attribute	Description
+title	(string) Listing's title.
+description	(string) Listing's description.
+geolocation	(object, location) Latitude (lat) and longitude (lng) of the listing's location.
+createdAt	(string, timestamp) The date and time when the listing was created in ISO 8601 format.
+price	(object, money) Listing's price. currency is the currency code and amount is integer representing amount in the currency's minor unit (e.g. cents for USD).
+availabilityPlan	(object) Listing's availability plan. See ownListing availability plan.
+publicData	(object) Listing's public data. See Extended data.
+privateData	(object) Listing's private data. See Extended data.
+metadata	(object) Listing's public metadata. See Extended data.
+state	(string) The listing's current state. See ownListing states.
+deleted	(boolean) Flag indicating whether the listing has been deleted. If true, all other attributes of the listing will be returned as default values (false for booleans and null for all else).
+Use sparse attributes to reduce unnecessary data and speed up requests when querying large amounts of data. Learn more about sparse attributes.
+ownListing states
+An ownListing resource type may be in one of the following states:
+
+State	Description
+draft	Listing is in draft state and has not been published yet. Listings that are in draft state are never returned by the public /listings API queries.
+pendingApproval	Listing is pending operator approval. Newly created listings have this state, when the marketplace has the listing approval feature enabled. Listings that are pending approval are never returned by the public /listings API queries.
+published	Listing is published and discoverable via the /listings/query API endpoint.
+closed	A published listing can be closed by its author or a marketplace operator. Closed listings are not returned in search results or public listing queries and new transactions can not be initiated with them, but they can still be accessed as own listings or via the listing ID, or when related to another known resource (such as transaction). The intention of closing a listing is not to delete it, but to stop advertising it. A closed listing can be opened, which sets it in published state again.
+ownListing availability plan
+An availability plan can be specified to indicate in what days or times of a week a listing is available for booking. There are two types of availability plans: day-based and time-based. The day-based plan allows availability to be defined on day-level basis. With the time-based option the availability can be defined for different time ranges for each day of the week.
+
+For more information on how availability management works, see Listing availability management.
+
+Attribute	Description
+type	(string) Availability plan type. Possible types are availability-plan/day for day-based availability and availability-plan/time for time-based availability.
+timezone	(string) Only for the availability-plan/time type. Time zone in which the plan is set. Supports time zone names from the TZ time zone database, for example "Europe/Berlin". See https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
+entries	(array) List of zero or more availability entries for the plan.
+entries.*.dayOfWeek	(string) An abbreviated day of week: mon, tue, wed, thu, fri, sat or sun.
+entries.*.seats	(number) An integer number of available seats for the given day of week. The number of seats indicate how many times a given date can be booked. Setting seats to 0 means that the entry is unavailable for bookings.
+entries.*.startTime	(string) Only for the availability-plan/time type. Start time for the availability slot in hh:mm format so that the number of minutes is a multiple of 5.
+entries.*.endTime	(string) Only for the availability-plan/time type. End time for the availability slot in hh:mm format so that the number of minutes is a multiple of 5. 00:00 can be used to express midnight.
+If a day-based availability plan is set, but an entry is missing for a given day of the week, that day is interpreted to have 0 available seats, i.e. is unavailable for booking. As for time-based plans, only the specified time slots are considered to be available.
+
+Listings without an availability plan are interpreted to have a day-based plan with 1 seat available for each day of the week. This is to ensure that the Marketplace API treats such listings the same way as it did prior to introducing availability management.
+
+Passing null as an availability plan will make the listing default to daily availability plan with 1 seat. To make the listing unavailable, pass availability plan with 0 seats.
+
+When computing availability information for a given concrete date, if an availability entry can not be resolved due to the start or end times being invalid, that entry is omitted from consideration for that date. One example of what might cause this is daylight saving time. Whenever appropriate, availability exceptions should be set for a listing to make up for the possible ommitted entries.
+
+ownListing relationships
+Relationship	Resource type	Cardinality	Description
+marketplace	marketplace	one	The marketplace of the listing.
+author	currentUser	one	The marketplace user, to whom the listing belongs. Note that the related resource is currentUser, rather than user. Supported nested relationships: author.profileImage.
+images	image	many	(optional) The ordered list of listing images, if any. It is advisable to limit the number of returned images when including this relationship in response.
+currentStock	stock	one	(optional) The listing's currently available stock, if set.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Show own listing
+HTTP request
+
+GET /v1/api/own_listings/show
+
+Example request
+
+var listingId = new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f");
+sdk.ownListings.show({id: listingId}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "published",
+      title: "Peugeot eT101",
+      availabilityPlan: {
+        type: "availability-plan/day",
+        entries: [
+          {
+            dayOfWeek: "mon",
+            seats: 3
+          },
+          {
+            dayOfWeek: "fri",
+            seats: 1
+          }
+        ]
+      },
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {
+        promoted: true
+      },
+      price: Money {amount: 1590, currency: "USD"}
+    }
+  }
+}
+This API endpoint requires that the access token belongs to the author of the listing.
+Query returning data about one of the user's own listings by given ID. Returns error, if the listing does not belong to the current authenticated user.
+
+Query parameters
+Parameter	Description
+id	The ID of the listing.
+Query own listings
+HTTP request
+
+GET /v1/api/own_listings/query
+
+Example request
+
+sdk.ownListings.query({}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: [
+    {
+      id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+      type: "ownListing",
+      attributes: {
+        description: "7-speed Hybrid",
+        deleted: false,
+        geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+        createdAt: new Date("2025-03-23T08:40:24.443Z"),
+        state: "published",
+        title: "Peugeot eT101",
+        availabilityPlan: null,
+        privateData: {
+          externalServiceId: "abcd-service-id-1234"
+        },
+        publicData: {
+          address: {
+            city: "New York",
+            country: "USA",
+            state: "NY",
+            street: "230 Hamilton Ave"
+          },
+          category: "road",
+          gears: 22,
+          rules: "This is a nice, bike! Please, be careful with it."
+        },
+        metadata: {
+          promoted: true
+        },
+        price: Money {amount: 1590, currency: "USD"}
+      }
+    },
+    {...},
+    {...}
+  ],
+  meta: {
+    totalItems: 5,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}
+Query that returns all the authenticated user's own listings. Results are sorted by listing createdAt time in descending order (i.e. newest listings are returned first).
+
+This API endpoint requires an authenticated user access token.
+Endpoints that return multiple resources support and use pagination. The default page size is 100. Learn more about pagination.
+Pagination is NOT supported with some types of availability queries. For details, see Availability filtering below.
+Query parameters
+Parameter	Description
+ids	(comma separated list of uuids, optional) List of uuids. Match only listings with an ID contained in the given list. A maximum of 100 IDs can be given.
+states	(comma separated list of strings, optional) List of one or more states to filter the results by. Only listings in one of the given states are returned.
+keywords	(string) Narrow down and sort search results based on given keywords. The keywords are matched against listing title, description and optionally also specific publidData fields with type text defined in the listing public data schema of a marketplace. Can not be combined with the origin parameter.
+origin	Search listings, based on given location. The location is given as comma-separated tuple of latitude and longitude values (e.g. 40.12,-70.3345). The listings in the query result are sorted by distance from the given origin. Can not be combined with the keywords parameter.
+bounds	Match only listings within a bounding box. The bounding box is given as comma-separated list of four coordinate values: NE lat, NE, lng, SW lat and SW lng. E.g. 43.0,-73.0,40.0,-77.0.
+price	(integer or integer range) Match only listings with price amount within given range. The amounts must be given as integers in the currency's minor unit (e.g. cents for USD). The currency of the listing price has no effect on the query. See Price filtering below for range syntax.
+start	(timestamp) Start time of the availability interval to match listings against in ISO 8601 format. The start time must be between one day in the past and 365 days in the future. If omitted, the listings' availability data is ignored in the query. See Availability filtering below.
+end	(timestamp) End time of the availability interval to match listings against (exclusive) in ISO 8601 format. The end time must be after the start time and must be at most 365 days in the future or at most 90 days from the start time (whichever comes sooner). See Availability filtering below.
+seats	(integer) The number of seats a listing must have available at minimum on the given interval to to match the search criteria. See Availability filtering below. Default value is 1.
+availability	(string) The type of availability search. Accepts values: day-full, day-partial, time-full or time-partial. Default value is: day-full. DEPRECATED values full and partial are equivalent to day-full and day-partial, respectively. See Availability filtering below.
+minDuration	(integer) Match only listings with an availability interval of at least this duration within the query range specified by start and end. Only supported when availability is set to either day-partial and time-partial. For day-partial queries, the value of minDuration is in days. For time-partial queries, the value of minDuration is in minutes. Default value is 0, i.e. any duration of availability matches.
+stockMode	(string) The type of stock query. Control whether listing queries using minStock match listings without any defined stock. The value must be one of strict (the default) or match-undefined. If strict, only listings that have explicitly defined stock quantity will match. If match-undefined, the query will also match listings without any set stock.
+minStock	(integer) Match only listings that have current stock quantity equal to or greater than the given integer number. If stockMode is set to match-undefined, the query will also match any listings without a defined stock quantity.
+pub_*	Query listings by publicData attribute(s). See Extended data filtering below.
+meta_*	Query listings by metadata attribute(s). See Extended data filtering below.
+sort	(string) Specify sort criteria. Can not be used in combination with the origin query parameter. Default is createdAt See Sorting below.
+Price filtering
+price range can be specified as:
+
+Query syntax	Description
+price=VALUE	Match listings that have price amount exactly equal to VALUE.
+price=START,END	Match listings that have price amount greater than or equal to START and less than END.
+price=START,	Match listings that have price amount greater than or equal to START.
+price=,END	Match listings that have price amount less than END.
+Extended data filtering
+Queries for publicData and metadata attributes can be done only when extended data schema is defined for the attribute. Only top-level extended data attributes may have schema and are queriable, even though the extended data can be deeply nested. The supported schema types and query semantics are given below (use meta_ instead of pub_ for queries based on metadata):
+
+Schema type	Schema cardinality	Query syntax	Description
+enum	one	pub_ATTRIBUTE_KEY=VALUE1,[VALUE2[,...]]	Match listings that have any of the given values as the exact value of ATTRIBUTE_KEY (i.e. OR semantics).
+enum	many	pub_ATTRIBUTE_KEY=has_all:VALUE1[,VALUE2[,...]]	Match listings that have all given values for the given multi-enum ATTRIBUTE_KEY (i.e. AND semantics).
+enum	many	pub_ATTRIBUTE_KEY=VALUE1[,VALUE2[,...]]	Same as has_all:, we use AND semantics by default.
+enum	many	pub_ATTRIBUTE_KEY=has_any:VALUE1[,VALUE2[,...]]	Match listings that have any of the given values for the multi-enum ATTRIBUTE_KEY (i.e. OR semantics).
+long	one	pub_ATTRIBUTE_KEY=VALUE	Match listings that have a value of ATTRIBUTE_KEY that is exactly equal to VALUE.
+long	one	pub_ATTRIBUTE_KEY=START,END	Match listings that have a value of ATTRIBUTE_KEY that is greater than or equal to START and less than END.
+long	one	pub_ATTRIBUTE_KEY=START,	Match listings that have a value of ATTRIBUTE_KEY that is greater than or equal to START.
+long	one	pub_ATTRIBUTE_KEY=,END	Match listings that have a value of ATTRIBUTE_KEY that is less than END.
+boolean	one	pub_ATTRIBUTE_KEY=VALUE	Match listings that have a value of ATTRIBUTE_KEY that is equal to VALUE.
+text	one	keywords=KEYWORDS	Match and sort listings that have a string from KEYWORDS in listing title, description or extended data attributes with type text.
+Availability filtering
+The availability filtering is controlled by the following query parameters: start, end, availability, seats and minDuration. The following rules apply:
+
+When availability is set to either day-full or day-partial, only listings with a day-based availability plan are matched.
+When availability is set to time-full or time-partial, only listings with time-based availability plans are matched.
+day-full and time-full availability queries match only listings that have availability with the required number of seats for the entire duration of the query range (specified by start and end).
+day-partial and time-partial availability queries match only listings that have some availability with the required number of seats and minDuration for the given query range (specified by start and end). minDuration must be given in integer number of days (for day-partial) or minutes (for time-partial).
+Pagination is NOT supported for time-based availability filtering, or when day-based filtering is used in combination with minDuration.
+Pagination is not supported in the following cases:
+
+time-full or time-partial queries
+day-partial queries using minDuration
+In those cases, the query returns up to 100 results (subject to the perPage query parameter), and use of page for accessing further results is not supported. In order to make sure you get the most relevant query results, adjust you query criteria and use sorting.
+
+Sorting
+The query results are ordered subject to the following rules:
+
+When keywords parameter is used and sort parameter is not defined, listings are ordered by relevance score in descending order (i.e. most relevant listings first).
+When origin parameter is used, listings are ordered by distance from the given origin location in ascending order.
+Otherwise, listings are ordered according to the specification given with sort query parameter. The default value is createdAt, i.e. listings are ordered by createdAt time in descending order.
+The sort query parameter takes the form of comma-separated list of up to 3 attributes. Results are ordered first by the first one, then by the second and third, if given. Sorting can be done by the following attributes:
+
+Attribute	Description
+createdAt	Sort by listing creation time.
+price	Sort by listing's price amount (only considers the numeric value of the price, ignoring currency, i.e. no currency conversion is performed).
+pub_*	Sort by a numeric publicData top-level attribute. The attribute must have corresponding data schema defined of type long. Listings that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+meta_*	Sort by a numeric metadata top-level attribute. The attribute must have corresponding data schema defined of type long. Listings that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+The order is descending for each attribute, but can be reversed by prefixing the attribute with a - sign.
+
+Examples:
+
+sort=-createdAt will return listings ordered by createdAt in ascending order
+sort=meta_rating will return listings ordered by metadata rating in descending order
+sort=pub_gears,-price will return listings ordered first by publicData gears in descending order and then by price amount in ascending order.
+Pagination limits
+When query parameters for filtering or non-default sorting is used, this endpoint has a limit on the maximum number of pages that can be accessed when the total number of listings that match the query criteria exceeds 10,000. This is indicated in the API response by the presence of paginationLimit key with an integer value in the API response's meta. Use an additional filter to partition the result set and avoid the limitation. For example, a filter in createdAt time, using the createdAtStart and createdAtEnd query parameters, is well suited for this, as the createdAt value for listings is immutable. See Pagination for details.
+
+Create listing
+HTTP request
+
+POST /v1/api/own_listings/create
+
+Example request
+
+sdk.ownListings.create({
+  title: "Peugeot eT101",
+  description: "7-speed Hybrid",
+  geolocation: new LatLng(40.64542, -74.08508),
+  availabilityPlan: {
+    type: "availability-plan/day",
+    entries: [
+      {
+        dayOfWeek: "mon",
+        seats: 3
+      },
+      {
+        dayOfWeek: "fri",
+        seats: 1
+      }
+    ]
+  },
+  privateData: {
+    externalServiceId: "abcd-service-id-1234"
+  },
+  publicData: {
+    address: {
+      city: "New York",
+      country: "USA",
+      state: "NY",
+      street: "230 Hamilton Ave"
+    },
+    category: "road",
+    gears: 22,
+    rules: "This is a nice, bike! Please, be careful with it."
+  },
+  price: new Money(1590, "USD"),
+  images: [
+    new UUID("6a177221-247e-42a9-9cca-403238b86d7c"),
+    new UUID("f8afadaa-dd4f-4536-b9a7-b405834dc25d")
+  ]
+}, {
+  expand: true,
+  include: ["images"]
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "published",
+      title: "Peugeot eT101",
+      availabilityPlan: {
+        type: "availability-plan/day",
+        entries: [
+          {
+            dayOfWeek: "mon",
+            seats: 3
+          },
+          {
+            dayOfWeek: "fri",
+            seats: 1
+          }
+        ]
+      },
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {},
+      price: Money {amount: 1590, currency: "USD"}
+    },
+    relationships: {
+      images: {
+        data: [
+          {id: UUID {uuid: "6a177221-247e-42a9-9cca-403238b86d7c"}, type: "image"},
+          {id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"}, type: "image"}
+        ]
+      }
+    }
+  },
+  included: [
+    {
+      id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/f8afadaa-dd4f-4536-b9a7-b405834dc25d"
+          }
+        }
+      }
+    },
+    {
+      id: UUID {uuid: "6a177221-247e-42a9-9cca-403238b86d7c"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/6a177221-247e-42a9-9cca-403238b86d7c"
+          }
+        }
+      }
+    }
+  ]
+}
+This API endpoint requires an authenticated user access token.
+Command that creates a new listing. The new listing's state is published, unless the marketplace is configured to require listing approvals, in which case the state is pendingApproval. See ownListing states for details.
+
+Responds with a forbidden error (403), if the user has the permission to publish listings effectively denied. Otherwise, any authenticated marketplace user can create new listings.
+
+Body parameters
+Parameter	Description
+title	(string) Listing's title. Must be between 1 and 1000 characters.
+description	(string, optional) Listing's description. Must be between 1 and 5000 characters.
+geolocation	(object, optional) Latitude (lat) and longitude (lng) of the listing's location.
+price	(object, optional) Listing's price. currency is the currency code and amount is integer representing amount in the currency's minor unit (e.g. cents for USD).
+availabilityPlan	(object, optional) Listing's availability plan. See ownListing availability plan for the object format.
+privateData	(object, optional) Listing's private data. See Extended data. The total size of the private data object as JSON string must not exceed 50KB.
+publicData	(object, optional) Listing's public data. See Extended data. The total size of the public data object as JSON string must not exceed 50KB.
+images	(array, optional) List of image IDs for the listing. The images will be set in the given order. The images must not already be used by other listings. See also /images/upload.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Create draft listing
+HTTP request
+
+POST /v1/api/own_listings/create_draft
+
+Example request
+
+sdk.ownListings.createDraft({
+  title: "Peugeot eT101",
+  description: "7-speed Hybrid",
+  geolocation: new LatLng(40.64542, -74.08508),
+  privateData: {
+    externalServiceId: "abcd-service-id-1234"
+  },
+  publicData: {
+    address: {
+      city: "New York",
+      country: "USA",
+      state: "NY",
+      street: "230 Hamilton Ave"
+    },
+    category: "road",
+    gears: 22,
+    rules: "This is a nice, bike! Please, be careful with it."
+  },
+  price: new Money(1590, "USD"),
+  images: [
+    new UUID("6a177221-247e-42a9-9cca-403238b86d7c"),
+    new UUID("f8afadaa-dd4f-4536-b9a7-b405834dc25d")
+  ]
+}, {
+  expand: true,
+  include: ["images"]
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "draft",
+      title: "Peugeot eT101",
+      availabilityPlan: null,
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {},
+      price: Money {amount: 1590, currency: "USD"}
+    },
+    relationships: {
+      images: {
+        data: [
+          {id: UUID {uuid: "6a177221-247e-42a9-9cca-403238b86d7c"}, type: "image"},
+          {id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"}, type: "image"}
+        ]
+      }
+    }
+  },
+  included: [
+    {
+      id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/f8afadaa-dd4f-4536-b9a7-b405834dc25d"
+          }
+        }
+      }
+    },
+    {
+      id: UUID {uuid: "6a177221-247e-42a9-9cca-403238b86d7c"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/6a177221-247e-42a9-9cca-403238b86d7c"
+          }
+        }
+      }
+    }
+  ]
+}
+This API endpoint requires an authenticated user access token.
+Command that creates a new listing in draft state. See ownListing states for details.
+
+Responds with a forbidden error (403), if the user has the permission to publish listings effectively denied. Otherwise, any authenticated marketplace user can create new draft listings.
+
+Body parameters
+Parameter	Description
+title	(string) Listing's title. Must be between 1 and 1000 characters.
+description	(string, optional) Listing's description. Must be between 1 and 5000 characters.
+geolocation	(object, optional) Latitude (lat) and longitude (lng) of the listing's location.
+price	(object, optional) Listing's price. currency is the currency code and amount is integer representing amount in the currency's minor unit (e.g. cents for USD).
+availabilityPlan	(object, optional) Listing's availability plan. See ownListing availability plan for the object format.
+privateData	(object, optional) Listing's private data. See Extended data. The total size of the private data object as JSON string must not exceed 50KB.
+publicData	(object, optional) Listing's public data. See Extended data. The total size of the public data object as JSON string must not exceed 50KB.
+images	(array, optional) List of image IDs for the listing. The images will be set in the given order. The images must not already be used by other listings. See also /images/upload.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Update listing
+HTTP request
+
+POST /v1/api/own_listings/update
+
+Example request
+
+sdk.ownListings.update({
+  id: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f"),
+  description: "Brand new track bike.",
+  privateData: {
+    externalServiceId: "new-service-id-4324"
+  },
+  publicData: {
+    address: {
+      country: "USA"
+    }
+    category: "track",
+    rules: null
+  },
+  images: [
+    new UUID("f8afadaa-dd4f-4536-b9a7-b405834dc25d")
+  ]
+}, {
+  expand: true,
+  include: ["images"]
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "Brand new track bike.",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "published",
+      title: "Peugeot eT101",
+      availabilityPlan: null,
+      privateData: {
+        externalServiceId: "new-service-id-4324"
+      },
+      publicData: {
+        address: {
+          country: "USA"
+        },
+        category: "track",
+        gears: 22
+      },
+      metadata: {
+        promoted: true
+      },
+      price: Money {amount: 1590, currency: "USD"}
+    },
+    relationships: {
+      images: {
+        data: [
+          {id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"}, type: "image"}
+        ]
+      }
+    }
+  },
+  included: [
+    {
+      id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/f8afadaa-dd4f-4536-b9a7-b405834dc25d"
+          }
+        }
+      }
+    }
+  ]
+}
+This API endpoint requires that the access token belongs to the author of the listing.
+Command for updating listing details. Cannot be used to change listing state.
+
+Body parameters
+Parameter	Description
+id	(uuid) The ID of the listing that is being updated.
+title	(string, optional) Listing's title. Must be between 1 and 1000 characters.
+description	(string, optional) Listing's description. Must be between 1 and 5000 characters.
+geolocation	(object, optional) Latitude (lat) and longitude (lng) of the listing's location. Pass null to remove the location data from the listing.
+price	(object, optional) Listing's price. currency is the currency code and amount is integer representing amount in the currency's minor unit (e.g. cents for USD). Pass null to remove the price from the listing.
+availabilityPlan	(object, optional) Listing's availability plan. See ownListing availability plan for the object format. The availability plan must be specified in full, partial updates are not supported. Passing null will make the listing default to daily availability plan with 1 seat. To make the listing unavailable, pass availability plan with 0 seats.
+publicData	(object, optional) Listing's public data. See Extended data. The total size of the public data object as JSON string must not exceed 50KB. The given publicData object is merged with the existing listing publicData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the listing's publicData.
+privateData	(object, optional) Listing's private data. See Extended data. The total size of the private data object as JSON string must not exceed 50KB. The given privateData object is merged with the existing listing privateData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the listing's privateData.
+images	(array, optional) List of image IDs for the listing. The listing's images will be set to the exact given list, i.e. new images are added to the listing, listing images that are not given are deleted and order is set as given. See also /images/upload.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Publish draft listing
+HTTP request
+
+POST /v1/api/own_listings/publish_draft
+
+Example request
+
+sdk.ownListings.publishDraft({
+  id: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f")
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "published",
+      title: "Peugeot eT101",
+      availabilityPlan: null,
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {
+        promoted: true
+      },
+      price: Money {amount: 1590, currency: "USD"}
+    }
+  }
+}
+This API endpoint requires that the access token belongs to the author of the listing.
+Command for publishing a draft listing. The listing's state is set to published or pendingApproval, depending on whether the marketplace is configured to require listing approvals. If listing approval is not required, the published listing will become discoverable via the /listings/query API endpoint.
+
+Responds with a forbidden error (403), if the user has the permission to publish listing effectively denied.
+
+Body parameters
+Parameter	Description
+id	(uuid) The listing ID.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Discard draft listing
+HTTP request
+
+POST /v1/api/own_listings/discard_draft
+
+Example request
+
+sdk.ownListings.discardDraft({
+  id: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f")
+}, {
+  expand: false
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing"
+  }
+}
+This API endpoint requires that the access token belongs to the author of the listing.
+Command for permanently discarding a draft listing. The listing is removed and cannot be accessed again.
+
+Body parameters
+Parameter	Description
+id	(uuid) The listing ID.
+Close listing
+HTTP request
+
+POST /v1/api/own_listings/close
+
+Example request
+
+sdk.ownListings.close({
+  id: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f")
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "closed",
+      title: "Peugeot eT101",
+      availabilityPlan: null,
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {
+        promoted: true
+      },
+      price: Money {amount: 1590, currency: "USD"}
+    }
+  }
+}
+This API endpoint requires that the access token belongs to the author of the listing.
+Command for closing a listing. The listing's state is be set to closed. When a listing is closed, it is not anymore discoverable via the /listings/query API endpoint, but can be found by ID or through other related resources (e.g. transaction). See Concepts for details.
+
+Body parameters
+Parameter	Description
+id	(uuid) The listing ID.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Open listing
+HTTP request
+
+POST /v1/api/own_listings/open
+
+Example request
+
+sdk.ownListings.open({
+  id: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f")
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "published",
+      title: "Peugeot eT101",
+      availabilityPlan: null,
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {
+        promoted: true
+      },
+      price: Money {amount: 1590, currency: "USD"}
+    }
+  }
+}
+This API endpoint requires that the access token belongs to the author of the listing.
+Command for opening a closed listing. The listing's state is set to published.
+
+Responds with a forbidden error (403), if the user has the permission to publish listing effectively denied.
+
+Body parameters
+Parameter	Description
+id	(uuid) The listing ID.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Add image to listing
+HTTP request
+
+POST /v1/api/own_listings/add_image
+
+Example request
+
+sdk.ownListings.addImage({
+  id: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f"),
+  listingId: new UUID("5a8f34f6-202c-4916-af7a-53d56004e872")
+}, {
+  expand: true,
+  include: ["images"]
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "ownListing",
+    attributes: {
+      description: "7-speed Hybrid",
+      deleted: false,
+      geolocation: LatLng {lat: 40.64542, lng: -74.08508},
+      createdAt: new Date("2025-03-23T08:40:24.443Z"),
+      state: "published",
+      title: "Peugeot eT101",
+      availabilityPlan: null,
+      privateData: {
+        externalServiceId: "abcd-service-id-1234"
+      },
+      publicData: {
+        address: {
+          city: "New York",
+          country: "USA",
+          state: "NY",
+          street: "230 Hamilton Ave"
+        },
+        category: "road",
+        gears: 22,
+        rules: "This is a nice, bike! Please, be careful with it."
+      },
+      metadata: {
+        promoted: true
+      },
+      price: Money {amount: 1590, currency: "USD"}
+    },
+    relationships: {
+      images: {
+        data: [
+          {id: UUID {uuid: "6a177221-247e-42a9-9cca-403238b86d7c"}, type: "image"},
+          {id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"}, type: "image"},
+          {id: UUID {uuid: "5a8f34f6-202c-4916-af7a-53d56004e872"}, type: "image"}
+        ]
+      }
+    }
+  },
+  included: [
+    {
+      id: UUID {uuid: "f8afadaa-dd4f-4536-b9a7-b405834dc25d"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/f8afadaa-dd4f-4536-b9a7-b405834dc25d"
+          }
+        }
+      }
+    },
+    {
+      id: UUID {uuid: "5a8f34f6-202c-4916-af7a-53d56004e872"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/5a8f34f6-202c-4916-af7a-53d56004e872"
+          }
+        }
+      }
+    },
+    {
+      id: UUID {uuid: "6a177221-247e-42a9-9cca-403238b86d7c"},
+      type: "image",
+      attributes: {
+        variants: {
+          default: {
+            width: 720,
+            height: 540,
+            url: "https://www.example.com/image/6a177221-247e-42a9-9cca-403238b86d7c"
+          }
+        }
+      }
+    }
+  ]
+}
+This API endpoint requires that the access token belongs to the author of the listing.
+Command for adding a new image to the list of listing images. The image is appended to the end of the list.
+
+Body parameters
+Parameter	Description
+id	(uuid) The listing ID.
+imageId	(uuid) The image ID.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.

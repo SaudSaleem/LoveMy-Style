@@ -1,0 +1,750 @@
+Current user
+API prefix
+
+/v1/api/current_user/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: true,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      identityProviders: [
+        {
+          idpId: "facebook",
+          userId: "11223344"
+        }
+      ],
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I'm Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-5555"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {
+          verified: true
+        }
+      },
+      permissions: {
+        postListings: "permission/allow",
+        initiateTransactions: "permission/allow",
+        read: "permission/allow"
+      }
+    }
+  }
+}
+The currentUser API resource type represents details about the currently authenticated user (i.e. the user to whom the access token, which is used to call the API, belongs).
+
+Most current_user/ API endpoints require an authenticated user access token.
+currentUser resource format
+Attribute	Description
+banned	(boolean) DEPRECATED: Flag indicating whether the user is banned. Banned users have all other attributes, except state, set to null or false.
+deleted	(boolean) Flag indicating whether the user is deleted. Deleted users have all other attributes set to null or false.
+state	(string) User's state. See currentUser states.
+createdAt	(string, timestamp) The date and time the user signed up in ISO 8601 format.
+email	(string, case insensitive) The user's email address. The email address acts as username.
+emailVerified	(boolean) Flag indicating if the user's email address had been verified.
+pendingEmail	(string, nullable) If present, the user is in the process of changing their email and have not yet verified the new (pending) address.
+stripeConnected	(boolean) Flag indicating if the user has completed creating a Stripe account.
+stripePayoutsEnabled	(boolean) DEPRECATED: this flag will always be false for Stripe Accounts created via /stripe_account/create endpoint and has no effect on how Sharetribe behaves. Flag indicating if the user can accept payouts.
+stripeChargesEnabled	(boolean) DEPRECATED: this flag will always be false for Stripe Accounts created via /stripe_account/create endpoint and has no effect on how Sharetribe behaves. Flag indicating if charges can be created on behalf of the user.
+identityProviders	(array) Identity provider accounts this user is associated with. No sort order is guaranteed. See currentUser identity provider.
+profile.firstName	(string) User's first name.
+profile.lastName	(string) User's last name.
+profile.displayName	(string) User's chosen display name. Defaults to first name plus initial of last name.
+profile.abbreviatedName	(string) Initials of user's first and last names.
+profile.bio	(string, nullable) User's bio.
+profile.publicData	(object) User's public data. See Extended data for details.
+profile.protectedData	(object) User's protected data. See Extended data for details.
+profile.privateData	(object) User's private data. See Extended data for details.
+profile.metadata	(object) User's public metadata. See Extended data for details.
+permissions	(object) User's permissions. See permissionSet for details. This attribute reflects the user's provisional permissions, which may be modified by other factors such as global settings. The user's effective permissions can be fetched via the effectivePermissionSet relationship.
+currentUser identity provider
+Describes an identity provider user account that is associated with the current user.
+
+Attribute	Description
+idpId	(string) IdP ID of the identity provider.
+userId	(string) User's account ID in the identity provider.
+currentUser states
+A currentUser resource type may be in one of the following states:
+
+State	Description
+active	The user is active. The user can perform any action that is not restricted because of permissions or by other mechanism.
+pendingApproval	The user is pending operator approval. The user won't be able to publish listings or initiate transactions until they're approved by an operator.
+banned	The user is banned from the marketplace. The user doesn't have authenticated access to any of the marketplace API endpoints. Users in banned state have all other attributes, except the banned flag, set to null or false.
+currentUser permissionSet
+Object containing the permissions for the current user. For each permission the possible values are "permission/allow" and "permission/deny".
+
+The permission set can have different values when fetched via the permissions attribute and the effectivePermissionSet relationship. The permissions attribute reflects the user's provisional permissions, which may be modified by other factors such as global settings. The user's final permissions, determined after considering all factors, can be obtained via the effectivePermissionSet relationship.
+
+Attribute	Description
+postListings	User's permission to post listings. If the permission is denied for the user, the endpoints POST /own_listings/create_draft, POST /own_listings/publish_draft, POST /own_listings/create and POST /own_listings/open respond with 403.
+initiateTransactions	User's permission to initiate transactions. If the permission is denied for the user, the endpoint POST /transactions/initiate responds with 403.
+read	User's permission to view listings and related data. If the permission is denied for the user, the endpoints GET /listings/query, GET /listings/show, GET /users/show, GET /timeslots/query, GET /reviews/query and GET /reviews/show respond with 403.
+currentUser relationships
+Relationship	Resource type	Cardinality	Description
+marketplace	marketplace	one	The marketplace of the user.
+profileImage	image	one	(optional) User's profile image, if any.
+stripeAccount	stripeAccount	one	(optional) User's Stripe Account, if any.
+stripeCustomer	stripeCustomer	one	(optional) User's Stripe Customer, if any. Supported nested relationships: stripeCustomer.defaultPaymentMethod.
+effectivePermissionSet	permissionSet	one	User's final permissions, determined after considering all factors, including global settings and defaults.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Show current user
+HTTP request
+
+GET /v1/api/current_user/show
+
+Example request
+
+// requires authenticated user
+sdk.currentUser.show().then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: true,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I'm Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-5555"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {
+          verified: true
+        }
+      },
+      permissions: {
+        postListings: "permission/allow",
+        initiateTransactions: "permission/allow",
+        read: "permission/allow"
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Query the public details of the user to whom the access token belongs.
+
+Delete user
+HTTP request
+
+POST /v1/api/current_user/delete
+
+Example request
+
+sdk.currentUser.delete({
+  currentPassword: "secret-pass"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: true,
+      state: null,
+      createdAt: null,
+      email: null,
+      emailVerified: false,
+      identityProviders: null,
+      pendingEmail: null,
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: null,
+        lastName: null,
+        displayName: null,
+        abbreviatedName: null,
+        bio: null,
+        publicData: null,
+        protectedData: null,
+        privateData: null,
+        metadata: null
+      }
+    }
+  }
+}
+This API endpoint requires a trusted user access token.
+Command that deletes current user. Please note that:
+
+The user account and all the listings the user has created will be deleted.
+Personal user data will be removed according to GDPR guidelines. The messages and reviews the user has sent will not be deleted.
+If the user has ongoing transactions, they will not move forward.
+The user cannot receive payouts after deletion.
+Payouts will not be made for any ongoing transaction involving this user, including payouts for other users.
+User's Stripe Account and Stripe Customer will be deleted from Stripe only when deleteFromStripe is set to true. Please note that the deletion may occur asynchronously in the background. Absence of errors does not guarantee successful deletion from Stripe.
+In order to delete Stripe Account and Stripe Customer with deleteFromStripe true, the account must have zero balance. In the Live environment, a Stripe Account with non-zero balance will never be deleted. In the Test environment, a Stripe Account with non-zero balance will not be deleted, but this is not guaranteed.
+This action is permanent.
+Body parameters
+Parameter	Description
+currentPassword	(string) The user's current password.
+deleteFromStripe	(boolean, optional) Call Stripe API to delete the Stripe Account and Stripe customer associated with the user (default value: false)
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+400	delete-stripe-account-failed	Only when deleteFromStripe is true. A request to Stripe to delete account and customer failed. Make sure the account has zero balance.
+403	forbidden	Wrong current password is provided.
+403	forbidden	Trusted token is not provided.
+409	stripe-invalid-request	Only when deleteFromStripe is true. A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+Create user
+HTTP request
+
+POST /v1/api/current_user/create
+
+Example request
+
+sdk.currentUser.create({
+  email: "joe.dunphy@example.com",
+  password: "secret-pass",
+  firstName: "Joe",
+  lastName: "Dunphy",
+  displayName: "Dunphy Co.",
+  bio: "Hello, I am Joe.",
+  publicData: {
+    age: 27
+  },
+  protectedData: {
+    phoneNumber: "+1-202-555-5555"
+  },
+  privateData: {
+    discoveredServiceVia: "Twitter"
+  }
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: false,
+      pendingEmail: null,
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Dunphy Co.",
+        abbreviatedName: "JD",
+        bio: "Hello, I am Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-5555"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {}
+      }
+    }
+  }
+}
+Command that creates a new marketplace user. Can be called with anonymous access token.
+
+When the user is created, email message is sent to the provided email address with an email verification token (or link, depending on the configured email template for your marketplace). The email verification token is valid for 48 hours.
+
+Body parameters
+Parameter	Description
+email	(string, case insensitive) The user's email address. Must be a valid email address.
+password	(string) The user's password. Must be between 8 and 256 characters.
+firstName	(string) User's first name. Cannot be an empty string.
+lastName	(string) User's last name. Cannot be an empty string.
+displayName	(string, optional) User's chosen display name. Defaults to first name plus initial of last name.
+bio	(string, optional) User's bio. Can be up to 5000 characters.
+publicData	(object, optional) User's public data. See Extended data.
+protectedData	(object, optional) User's protected data. See Extended data.
+privateData	(object, optional) User's private data. See Extended data.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+409	email-taken	User with the given email already exists.
+Create user with an identity provider
+HTTP request
+
+POST /v1/api/current_user/create_with_idp
+
+Example request
+
+sdk.currentUser.createWithIdp({
+  idpId: "facebook",
+  idpClientId: "11223344",
+  idpToken: "aabbccdd",
+  email: "joe.dunphy@example.com",
+  firstName: "Joe",
+  lastName: "Dunphy",
+  displayName: "Dunphy Co.",
+  bio: "Hello, I am Joe.",
+  publicData: {
+    age: 27
+  },
+  protectedData: {
+    phoneNumber: "+1-202-555-5555"
+  },
+  privateData: {
+    discoveredServiceVia: "Twitter"
+  }
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: false,
+      pendingEmail: null,
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      identityProviders: {
+        facebook: {
+          userId: "11223344"
+        }
+      },
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Dunphy Co.",
+        abbreviatedName: "JD",
+        bio: "Hello, I am Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-5555"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {}
+      }
+    }
+  }
+}
+Command that can be used to create a new marketplace user by providing a token that has been obtained from an identity provider. Using this endpoint requires that a corresponding identity provider client has been configured for the marketplace. See identity provider clients in Console.
+
+This endpoint be called with an anonymous Sharetribe access token.
+
+When the user is created, if a verified email address can not be obtained from the identity provider, email message is sent with an email verification token (or link, depending on the configured email template for your marketplace). If an email address is provided in the request, the verification message is sent to that address. If not, the verification message is sent to a non-verified email address obtained from the identity provider. The email verification token is valid for 48 hours.
+
+Body parameters
+Parameter	Description
+idpId	IdP ID of the identity provider client that is used to authenticate the user. See identity provider clients in Console.
+idpClientId	Client ID of the identity provider client that is used to authenticate the user. See identity provider clients in Console.
+idpToken	(string) A token obtained from an identity provider. See supported identity providers for more information on what token needs to be provided with a given identity provider.
+email	(string, optional) The user's email address. Must be a valid email address. If not provided, a verified email address obtained from the identity provider will be used.
+firstName	(string, optional) User's first name. If not provided, first name information obtained from the identity provider will be used.
+lastName	(string, optional) User's last name. If not provided, last name information obtained from the identity provider will be used.
+displayName	(string, optional) User's chosen display name. Defaults to first name plus initial of last name.
+bio	(string, optional) User's bio. Can be up to 5000 characters.
+publicData	(object, optional) User's public data. See Extended data.
+protectedData	(object, optional) User's protected data. See Extended data.
+privateData	(object, optional) User's private data. See Extended data.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+403	forbidden	Not able to validate given IdP token with given IdP ID and client ID.
+409	idp-profile-already-exists	IdP user ID obtained from the IdP token is already associated with a user account.
+409	conflict-missing-key	A user attribute has not been provided in the request and it can not be obtained from an identity provider.
+409	email-taken	User with the given email already exists.
+Update user profile
+HTTP request
+
+POST /v1/api/current_user/update_profile
+
+Example request
+
+sdk.currentUser.updateProfile({
+  firstName: "Alex",
+  bio: "Hello, this is my new bio.",
+  profileImageId: UUID {uuid: "c5b75c21-5b30-40bf-a114-4688c07128ef"},
+  publicData: {
+    age: 27
+  },
+  protectedData: {
+    phoneNumber: "+1-202-555-4444"
+  },
+  privateData: {
+    discoveredServiceVia: "Twitter"
+  }
+}, {
+  expand: true,
+  include: ["profileImage"]
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: false,
+      pendingEmail: null,
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: "Alex",
+        lastName: "Dunphy",
+        displayName: "Alex D",
+        abbreviatedName: "AD",
+        bio: "Hellow, this is my new bio.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-4444"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {
+          verified: true
+        }
+      },
+      relationships: {
+        profileImage: {
+          data: {
+            id: UUID {uuid: "c5b75c21-5b30-40bf-a114-4688c07128ef"},
+            type: "image"
+          }
+        }
+      }
+    }
+  },
+  included: [{
+    id: UUID {uuid: "c5b75c21-5b30-40bf-a114-4688c07128ef"},
+    type: "image",
+    attributes: {
+      variants: {
+        default: {
+          width: 750,
+          height: 750,
+          url: "https://www.example.com/image/c5b75c21-5b30-40bf-a114-4688c07128ef",
+        }
+      }
+    }
+  }]
+}
+This API endpoint requires authenticated user access token.
+Command that updates the authenticated user's profile information.
+
+Body parameters
+Parameter	Description
+firstName	(string, optional) User's first name. Can not be empty string.
+lastName	(string, optional) User's last name. Can not be empty string.
+displayName	(string, optional) User's chosen display name. Passing null or "" here will reset the display name to the default formed by user's first name plus initial of last name.
+bio	(string, optional) User's bio. Passing null here will remove bio. Can be up to 5000 characters.
+publicData	(object, optional) User's public data. See Extended data. The total size of the public data object as JSON string must not exceed 50KB. The given publicData object is merged with the existing user publicData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the users's publicData.
+protectedData	(object, optional) User's protected data. See Extended data. The total size of the protected data object as JSON string must not exceed 50KB. The given protectedData object is merged with the existing user protectedData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the users's protectedData.
+privateData	(object, optional) User's private data. See Extended data. The total size of the private data object as JSON string must not exceed 50KB. The given privateData object is merged with the existing user privateData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the users's privateData.
+profileImageId	(uuid, optional) Set the user's profile image. The ID must be of an image previously uploaded via the /images/upload API endpoint. Earlier profile image is deleted. If the value is set to null, the current profile image (if any) will be removed.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+409	image-invalid	Given image is not found or is already in use. Upload a new image.
+Change password
+HTTP request
+
+POST /v1/api/current_user/change_password
+
+Example request
+
+sdk.currentUser.changePassword({
+  currentPassword: "secret-pass",
+  newPassword: "more-secret-pass"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I am Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-5555"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {
+          verified: true
+        }
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command that changes the authenticated user's password.
+
+Calls to this command require the current user password for additional authorization.
+
+Body parameters
+Parameter	Description
+currentPassword	(string) The user's current password.
+newPassword	(string) The new password. Must be between 8 and 256 characters.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+403	forbidden	Wrong current password is provided.
+Change email address
+HTTP request
+
+POST /v1/api/current_user/change_email
+
+Example request
+
+sdk.currentUser.changeEmail({
+  currentPassword: "secret-pass",
+  email: "joe.new@example.com"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: "joe.new@example.com",
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I am Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-5555"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {
+          verified: true
+        }
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command that initiates email change for the authenticated user. If the user has previously verified their email address, the response will contain the new email in the pendingEmail attribute. Otherwise, email will immediately be replaced (and emailVerified remains false).
+
+The email change will be completed when the new address is verified via the /current_user/verify_email API endpoint.
+
+This command sends an email message to the user, containing an email verification token or link. The token is valid for 48 hours.
+
+Calls to this command require the current user password for additional authorization.
+
+Body parameters
+Parameter	Description
+currentPassword	(string) The user's current password.
+email	(string, case insensitive) The new user's email address. Must be a valid email address.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+403	forbidden	Wrong current password is provided.
+409	email-taken	The email address is already in use by another user.
+Verify email address
+HTTP request
+
+POST /v1/api/current_user/verify_email
+
+Example request
+
+sdk.currentUser.verifyEmail({
+  verificationToken: "123456789"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I am Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-5555"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {
+          verified: true
+        }
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command that marks user's current or pending email as verified. If the user had a pendingEmail (i.e. they initiated email change via /current_user/change_email), then that email becomes the new primary email for the user.
+
+Body parameters
+Parameter	Description
+verificationToken	(string) The email verification token.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+403	forbidden	The email verification token is invalid or has expired.
+Send verification email
+HTTP request
+
+POST /v1/api/current_user/send_verification_email
+
+Example request
+
+sdk.currentUser.sendVerificationEmail().then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "currentUser"
+  }
+}

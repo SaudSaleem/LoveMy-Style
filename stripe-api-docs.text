@@ -1,0 +1,561 @@
+Stripe Account
+API prefix
+
+/v1/api/stripe_account/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "cb5e8305-67f0-4d04-a081-954411eaf6b9"},
+    type: "stripeAccount",
+    attributes: {
+      stripeAccountId: "acct_1EHoPgDktN4RYwdG",
+      stripeAccountData: {
+        // Stripe Account Data
+      }
+    }
+  }
+}
+The stripeAccount resource type represents details about the Stripe account of the authenticated user.
+
+All stripe_account/ API endpoints require an authenticated user access token.
+stripeAccount resource format
+Attribute	Description
+stripeAccountId	(string) Stripe's own ID for the Stripe Account.
+stripeAccountData	(object, nullable) Account object returned from Stripe. See the Stripe API docs on Accounts for a description of a Custom Account object.
+Fetch Stripe account
+HTTP request
+
+GET /v1/api/stripe_account/fetch
+
+Example request
+
+sdk.stripeAccount.fetch().then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "cb5e8305-67f0-4d04-a081-954411eaf6b9"},
+    type: "stripeAccount",
+    attributes: {
+      stripeAccountId: "acct_1EHoPgDktN4RYwdG",
+      stripeAccountData: {
+        // Stripe Account Data
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Fetch Stripe account information of the authenticated user. Calling this endpoint performs a request to the Stripe API.
+
+Create Stripe account
+HTTP request
+
+POST /v1/api/stripe_account/create
+
+Example request
+
+sdk.stripeAccount.create({
+  country: "US",
+  businessProfileMCC: "7394",
+  businessProfileURL: "http://www.example.com/user/joe",
+  accountToken: "ct_stripeaccounttoken",
+  bankAccountToken: "tok_stripebanktoken"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "cb5e8305-67f0-4d04-a081-954411eaf6b9"},
+    type: "stripeAccount",
+    attributes: {
+      stripeAccountId: "acct_1EHoPgDktN4RYwdG",
+      stripeAccountData: {
+        // Stripe Account Data
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command for creating a Stripe Connect Custom account for the user. Users need to have a Stripe account with a bank account set up (i.e. bankAccountToken provided) before others can initiate transactions with them successfully.
+
+Body parameters
+Parameter	Description
+country	(string) Country of residence. ISO 3166-1 alpha-2 country code (e.g. US, DE, FR, etc).
+accountToken	(string, optional) Stripe account token created with the account's details. API clients need to obtain the token via the Stripe API, through the same Stripe platform account as the one used by the marketplace.
+bankAccountToken	(string, optional) Stripe bank account token for the user. API clients need to obtain the token via Stripe API, through the same Stripe platform account as the one used by the marketplace.
+businessProfileMCC	(string, optional) Merchant Category Code (MCC) for the Stripe Account. This is required information for US accounts in order for the account to pass Stripe's verification.
+businessProfileURL	(string, optional) Business URL.
+businessProfileProductDescription	(string, optional) Business' product description.
+requestedCapabilities	(array, optional) Requested capabalities for the account. Dependendent on the Stripe API version in use. You can check the Stripe API version in use from Console and use the flex-cli to update your Stripe API version. Default values for Stripe API version 2019-12-03 and newer are ["card_payments", "transfers", "legacy_payments"]. legacy_payments are removed in the future when they are not anymore supported by Stripe.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Supported Stripe API versions:
+
+2019-12-03
+2019-09-09
+2019-02-19.
+As of writing, US Stripe individual and business accounts need to provide at least one of businessProfileURL or businessProfileProductDescription in order for the account to pass Stripe's verification. For up-to-date information on required account data, see Stripe's documentation.
+
+Common errors
+HTTP status code	Error code	Description
+400	validation-invalid-params	An invalid set of parameters is sent in the request. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+409	stripe-invalid-request	A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+Update Stripe account
+HTTP request
+
+POST /v1/api/stripe_account/update
+
+Example request
+
+sdk.stripeAccount.update({
+  businessProfileMCC: "4457",
+  accountToken: "ct_newstripeaccounttoken",
+  bankAccountToken: "tok_newstripebanktoken"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "cb5e8305-67f0-4d04-a081-954411eaf6b9"},
+    type: "stripeAccount",
+    attributes: {
+      stripeAccountId: "acct_1EHoPgDktN4RYwdG",
+      stripeAccountData: {
+        // Stripe Account Data
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command for updating the Stripe account for the user. Users need to have Stripe account with a bank account set up (i.e. bankAccountToken provided) before others can initiate transactions with them successfully.
+
+Body parameters
+Parameter	Description
+accountToken	(string, optional) Stripe account token created with the account's details. API clients need to obtain the token via the Stripe API, through the same Stripe platform account as the one used by the marketplace.
+bankAccountToken	(string, optional) Stripe bank account token for the user. API clients need to obtain the token via Stripe API, through the same Stripe platform account as the one used by the marketplace.
+businessProfileMCC	(string, optional) Merchant Category Code (MCC) for the Stripe Account. This is required information for US accounts in order for the account to pass Stripe's verification.
+businessProfileURL	(string, optional) Business URL.
+businessProfileProductDescription	(string, optional) Business' product description.
+requestedCapabilities	(array, optional) Requested capabalities for the account. Dependendent on the Stripe API version in use. You can check the Stripe API version in use from Console and use the flex-cli to update your Stripe API version.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Supported Stripe API versions:
+
+2019-12-03
+2019-09-09
+2019-02-19.
+As of writing, US Stripe individual and business accounts need to provide at least one of businessProfileURL or businessProfileProductDescription in order for the account to pass Stripe's verification. For up-to-date information on required account data, see Stripe's documentation.
+
+Common errors
+HTTP status code	Error code	Description
+400	validation-invalid-params	An invalid set of parameters is sent in the request. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+409	stripe-account-not-found	The provider has not set up a Stripe account.
+409	stripe-invalid-request	A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+Stripe Account Links
+API prefix
+
+/v1/api/stripe_account_links/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "a6a42419-92b1-4036-bf7d-b5ea21f1bf18"},
+    type: "stripeAccountLink",
+    attributes: {
+      url: "https://connect.stripe.com/setup/c/zMlgtdGM6eyy",
+      expiresAt: "2019-12-05T08:31:51.000Z"
+    }
+  }
+}
+The stripeAccountLink resource type represents details about a Stripe Account Link. An account link can be used for sending user to Stripe Connect Onboarding UI.
+
+All stripe_account_links/ API endpoints require an authenticated user access token.
+As all API resources, stripeAccountLink resources have IDs. However, their IDs are ephemeral and will change across requests.
+stripeAccountLink resource format
+Attribute	Description
+url	(string) The URL to Stripe Connect Onboarding user interface
+expiresAt	(string, timestamp) The date and time when the Account Link will expire in ISO 8601 format.
+Create Stripe Account Link
+HTTP request
+
+POST /v1/api/stripe_account_links/create
+
+Example request
+
+sdk.stripeAccountLinks.create({
+  failureURL: "https://www.example.com/failure",
+  successURL: "https://www.example.com/success",
+  type: "custom_account_verification",
+  collectionOptions: { fields: "currently_due", future_requirements: "omit" },
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "a6a42419-92b1-4036-bf7d-b5ea21f1bf18"},
+    type: "stripeAccountLink",
+    attributes: {
+      url: "https://connect.stripe.com/setup/c/zMlgtdGM6eyy",
+      expiresAt: "2019-12-05T08:31:51.000Z"
+    }
+  }
+}
+
+This API endpoint requires authenticated user access token.
+As all API resources, stripeAccountLink resources have IDs. However, their IDs are ephemeral and will change across requests.
+Command for creating a Stripe Account Link for the user.
+
+Body parameters
+Parameter	Description
+failureURL	(string) The URL for redirecting user in failure cases from the Stripe UI.
+successURL	(string) The URL for redirecting user in success cases from the Stripe UI.
+type	(string) The type of Account Link the user is requesting. See Stripe API reference and Connect Onboarding documentation for possible values.
+collectionOptions	(object, optional) Specifies the requirements for the details that Stripe collects in the Onboarding flow. Note that the object is passed to Stripe's API directly and follows Stripe API conventions (e.g. uses snake_case). See Stripe API reference and Connect Onboarding documentation for possible values.
+collect (DEPRECATED)	(string, optional) String determining the information the Stripe Connect Onboarding needs to collect from the user. See Stripe API reference and Connect Onboarding documentation for possible values. DEPRECATED: use collectionOptions instead.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+400	validation-invalid-params	An invalid set of parameters is sent in the request. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+409	stripe-account-not-found	The authenticated user does not have a Stripe account created. Call stripe_accounts/create first.
+409	stripe-invalid-request	A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+Stripe Persons
+API prefix
+
+/v1/api/stripe_persons/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "260cfa5a-2a59-4c71-96ce-8ad58e1d59ae"},
+    type: "stripePerson",
+    attributes: {
+      stripePersonId: "person_ElL6AmATh7u73E"
+    }
+  }
+}
+The stripePerson resource type represents details about a Stripe Person associated with the authenticated user's Stripe Account.
+
+As all API resources, stripePerson resources have IDs. However, their IDs are ephemeral and will change across requests.
+All stripe_persons/ API endpoints require an authenticated user access token.
+stripeAccount resource format
+Attribute	Description
+stripePersonId	(string) The Stripe's own ID for the Stripe Person.
+Create Stripe person
+HTTP request
+
+POST /v1/api/stripe_persons/create
+
+Example request
+
+sdk.stripePersons.create({
+  personToken: "tok_stripepersontoken"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "260cfa5a-2a59-4c71-96ce-8ad58e1d59ae"},
+    type: "stripePerson",
+    attributes: {
+      stripePersonId: "person_ElL6AmATh7u73E"
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command for adding a new Stripe Person to the authenticated user's Stripe Account when the account was created as Stripe Business account. Stripe Business accounts need to have Persons added so that they pass Stripe's verification.
+
+Body parameters
+Parameter	Description
+personToken	(string) Stripe person token, created with all the necessary information for the Stripe Person. API clients need to obtain the token via Stripe API, through the same Stripe platform account as the one used by the marketplace.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+400	validation-invalid-params	An invalid set of parameters is sent in the request. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+409	stripe-account-not-found	The provider has not set up a Stripe account.
+409	stripe-invalid-request	A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+Stripe Setup Intents
+API prefix
+
+/v1/api/stripe_setup_intents/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "5d2db7ba-f902-426b-a0a2-a94b3886a825"},
+    type: "stripeSetupIntent",
+    attributes: {
+      stripeSetupIntentId: "seti_1Ewp1XXXXXXGQQ9xoFZb4Ypn",
+      clientSecret: "seti_1Ewp1SLSea1GQQ9xoFZb4Ypn_secret_foo"
+    }
+  }
+}
+The stripeSetupIntent resource type represents details about a Stripe SetupIntent. SetupIntents are used when storing payment card details for future reuse, without performing a payment at the same time.
+
+All stripe_setup_intents/ API endpoints require an authenticated user access token.
+stripeSetupIntent resource format
+Attribute	Description
+stripeSetupIntentId	(string) Stripe's own ID for the SetupIntent.
+clientSecret	(string) The SetupIntent's client secret. It can be used to handle the SetupIntent client-side using Stripe.js SDK.
+Create Stripe Setup Intents
+HTTP request
+
+POST /v1/api/stripe_setup_intents/create
+
+Example request
+
+sdk.stripeSetupIntents.create({}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+    data: {
+        id: UUID {uuid: "5d2db7ba-f902-426b-a0a2-a94b3886a825"},
+        type: "stripeSetupIntent",
+        attributes: {
+            stripeSetupIntentId: "seti_1Ewp1XXXXXXGQQ9xoFZb4Ypn",
+            clientSecret: "seti_1Ewp1SLSea1GQQ9xoFZb4Ypn_secret_foo"
+        }
+    }
+}
+This API endpoint requires authenticated user access token.
+Create a new Stripe SetupIntent. The client can then use the SetupIntent to create a Stripe PaymentMethod in an SCA-compatible way using Stripe.js SDK.
+
+Body parameters
+This API endpoint does not require any parameters.
+
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Stripe Customer
+API prefix
+
+/v1/api/stripe_customer/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "5d08c886-8016-4e84-aef7-2feabf5a97bf"},
+    type: "stripeCustomer",
+    attributes: {
+      stripeCustomerId: "cus_FHDmFZScwuoEvY"
+    }
+  }
+}
+The stripeCustomer resource type represents details about the Stripe customer related to the authenticated user.
+
+At the moment there are no /show or /query endpoints for this resource but it can be obtained via the /current_user/show endpoint as stripeCustomer is a relationship of the currentUser resource.
+
+All stripe_customer/ API endpoints require an authenticated user access token.
+stripeCustomer resource format
+Attribute	Description
+stripeCustomerId	(string) Stripe's own ID for the Stripe customer.
+stripeCustomer relationships
+Relationship	Resource type	Cardinality	Description
+defaultPaymentMethod	stripePaymentMethod	one	Default payment method set for the Stripe customer.
+Create Stripe customer
+HTTP request
+
+POST /v1/api/stripe_customer/create
+
+Example request
+
+sdk.stripeCustomer.create({
+  stripePaymentMethodId: "pm_1EmfL3LSea1GQQ9xudUuun1q"
+}, {
+  expand: true,
+  include: "defaultPaymentMethod"
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "5d08c886-8016-4e84-aef7-2feabf5a97bf"},
+    type: "stripeCustomer",
+    attributes: {
+      stripeCustomerId: "cus_FHDmFZScwuoEvY"
+    }
+    relationships: {
+      defaultPaymentMethod: {
+        data: {
+          id: UUID {uuid: "5d0a1d78-5204-4868-9464-0791ea5a47c5"},
+          type: "stripePaymentMethod"
+        }
+      }
+    }
+  },
+  included: [
+    {
+      id: UUID {uuid: "5d0a1d78-5204-4868-9464-0791ea5a47c5"},
+      type: "stripePaymentMethod",
+      attributes: {
+        type: "stripe-payment-method/card",
+        stripePaymentMethodId: "pm_1En22LLSea1GQQ9xvcW6iZLr",
+        card: {
+          brand: "visa",
+          last4Digits: "4242",
+          expirationYear: 2020,
+          expirationMonth: 6
+        }
+      }
+    }
+  ]
+}
+This API endpoint requires authenticated user access token.
+Command for creating a Stripe customer for the authenticated user.
+
+Optionally accepts an ID of a Stripe Payment Method as a parameter. Attaches the payment method to the newly created Stripe Customer and sets it as the default payment method.
+
+Note that in order to store card details in an SCA-compatible way, the Stripe PaymentMethod needs to be either set up using stripeSetupIntent or during a transaction in an SCA-compatible transaction process. For details, see Using stored payment cards.
+
+If a Stripe Customer is already attached to the user the existing stripeCustomer resource is returned.
+
+Body parameters
+Parameter	Description
+stripePaymentMethodId	(string, optional) Stripe payment method ID.
+stripeCustomerEmail	(string, optional) Email address to be passed to Stripe for the customer. This email address is not stored in Sharetribe or used by Sharetribe directly.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+400	validation-invalid-params	An invalid set of parameters is sent in the request. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+409	stripe-payment-method-type-not-supported	The provided payment method is not supported. Currenlty only card payment methods are allowed.
+409	stripe-invalid-request	A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+Add payment method
+HTTP request
+
+POST /v1/api/stripe_customer/add_payment_method
+
+Example request
+
+sdk.stripeCustomer.addPaymentMethod({
+  stripePaymentMethodId: "pm_1EmfL3LSea1GQQ9xudUuun1q"
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+
+
+{
+  data: {
+    id: UUID {uuid: "5d08c886-8016-4e84-aef7-2feabf5a97bf"},
+    type: "stripeCustomer",
+    attributes: {
+      stripeCustomerId: "cus_FHDmFZScwuoEvY"
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command for adding a payment method for a Stripe customer. The payment method is set as the default payment method. Currently only one payment method is supported at a time.
+
+Note that in order to store card details in an SCA-compatible way, the Stripe PaymentMethod needs to be either set up using stripeSetupIntent or during a transaction in an SCA-compatible transaction process. For details, see Using stored payment cards.
+
+Body parameters
+Parameter	Description
+stripePaymentMethodId	(string) Stripe payment method ID.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+400	validation-invalid-params	An invalid set of parameters is sent in the request. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+409	stripe-customer-not-found	No Stripe customer is found for the user.
+409	stripe-multiple-payment-methods-not-supported	User's Stripe customer already has a payment method.
+409	stripe-payment-method-type-not-supported	The provided payment method is not supported. Currenlty only card payment methods are allowed.
+409	stripe-invalid-request	A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+Delete payment method
+HTTP request
+
+POST /v1/api/stripe_customer/delete_payment_method
+
+Example request
+
+sdk.stripeCustomer.deletePaymentMethod({}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "5d08c886-8016-4e84-aef7-2feabf5a97bf"},
+    type: "stripeCustomer",
+    attributes: {
+      stripeCustomerId: "cus_FHDmFZScwuoEvY"
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command for removing a payment method from a Stripe customer.
+
+Common errors
+HTTP status code	Error code	Description
+400	validation-invalid-params	An invalid set of parameters is sent in the request. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+409	stripe-customer-not-found	No Stripe customer is found for the authenticated user.
+409	stripe-invalid-request	A request to Stripe was unacceptable for an unspecified reason. See error meta object for details from Stripe (stripeMessage, stripeCode, stripeDeclineCode).
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Stripe Payment Method
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "5d0a1d78-5204-4868-9464-0791ea5a47c5"},
+    type: "stripePaymentMethod",
+    attributes: {
+      type: "stripe-payment-method/card",
+      stripePaymentMethodId: "pm_1En22LLSea1GQQ9xvcW6iZLr",
+      card: {
+        brand: "visa",
+        last4Digits: "4242",
+        expirationYear: 2020,
+        expirationMonth: 6
+      }
+    }
+  }
+}
+The stripePaymentMethod resource type represents details about a Stripe payment method. Currently only payment cards are supported as payment methods.
+
+At the moment there are no /show or /query endpoints for this resource but it can be obtained via the /current_user/show endpoint as defaultPaymentMethod is a nested relationship of the currentUser resource.
+
+For adding and removing payment methods, see the /stripe_customer endpoints.
+
+stripeCustomer resource format
+Attribute	Description
+type	(string) Type of the payment method. Currently only stripe-payment-method/card is supported.
+stripePaymentMethodId	(string) Stripe's own ID for the payment method.
+card.brand	(string) Payment card brand name (as returned by Stripe).
+card.last4Digits	(string) Last four digits of the card number.
+card.expirationYear	(number) Expiration year of the card.
+card.expirationMonth	(number) Expiration month of the card.

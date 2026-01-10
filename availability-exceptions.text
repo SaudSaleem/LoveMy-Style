@@ -1,0 +1,153 @@
+Availability exceptions
+API prefix
+
+/v1/api/availability_exceptions/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "34cf5423-04ee-42c7-8786-2e206ef34a9e"},
+    type: "availabilityException",
+    attributes: {
+      seats: 1,
+      start: new Date("2025-11-26T00:00:00.000Z"),
+      end: new Date("2025-11-28T00:00:00.000Z")
+    }
+  }
+}
+The availabilityException API resource type represents information about a single availability exception. Availability exceptions are always linked to a particular listing and serve to override the listing's availability plan for a given time range. See also Listing availability management.
+
+All /availability_exceptions/* API endpoints require an authenticated user access token.
+availabilityException resource format
+Attribute	Description
+seats	(number) An integer number of available seats for the exception. Setting seats to 0 means that the listing is unavailable.
+start	(string, timestamp) The date and time when the availability exception starts. Specified in ISO 8601 format.
+end	(string, timestamp) The date and time (exclusive) when the availability exception ends. Specified in ISO 8601 format.
+availabilityException relationships
+Relationship	Resource type	Cardinality	Description
+ownListing	ownListing	one	The listing to which the availability exception applies.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Query availability exceptions
+HTTP request
+
+GET /v1/api/availability_exceptions/query
+
+Example request
+
+sdk.availabilityExceptions.query({
+  listingId: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f"),
+  start: new Date("2025-11-27T00:00:00.000Z"),
+  end: new Date("2025-12-30T00:00:00.000Z")
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: [
+    {
+      id: UUID {uuid: "34cf5423-04ee-42c7-8786-2e206ef34a9e"},
+      type: "availabilityException",
+      attributes: {
+        seats: 1,
+        start: new Date("2025-11-26T00:00:00.000Z"),
+        end: new Date("2025-11-28T00:00:00.000Z")
+      }
+    },
+    {...},
+    {...}
+  ],
+  meta: {
+    totalItems: 5,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}
+Query that returns all the availability exceptions for a given listing and time range.
+
+This API endpoint requires an access token that belongs to the author of the listing for which availability exceptions are queried.
+Endpoints that return multiple resources support and use pagination. The default page size is 100. Learn more about pagination.
+Query parameters
+Parameter	Description
+listingId	(uuid) The ID of the listing.
+start	(timestamp) The start date and time for the query range in ISO 8601 format. The start time must be between 366 days in the past and 366 days in the future.
+end	(timestamp) The end date and time for the query range in ISO 8601 format. The end time must be after the start time and must be at most 366 days in the future and at most 366 days after the start time.
+Create availability exceptions
+HTTP request
+
+POST /v1/api/availability_exceptions/create
+
+Example request
+
+sdk.availabilityExceptions.create({
+  listingId: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f"),
+  start: new Date("2025-11-26T00:00:00.000Z"),
+  end: new Date("2025-11-28T00:00:00.000Z"),
+  seats: 3
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response shell { "data": { "id": "34cf5423-04ee-42c7-8786-2e206ef34a9e", "type": "availabilityException", "attributes": { "seats": 3, "start": "2025-11-26T00:00:00.000Z", "end": "2025-11-28T00:00:00.000Z" } } }
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "34cf5423-04ee-42c7-8786-2e206ef34a9e"},
+    type: "availabilityException",
+    attributes: {
+      seats: 3,
+      start: new Date("2025-11-26T00:00:00.000Z"),
+      end: new Date("2025-11-28T00:00:00.000Z")
+    }
+  }
+}
+This API endpoint requires an access token that belongs to the author of the listing.
+Create a new availability exception for a given listing. You can not create availability exceptions with overlapping time ranges.
+
+Body parameters
+Parameter	Description
+listingId	(uuid) The ID of the listing.
+seats	(number) Integer number of available seats.
+start	(string, timestamp) The date and time when the availability exception starts. Specified in ISO 8601 format. The availability exception start time must be at most 365 days in the future.
+end	(string, timestamp) The date and time (exclusive) when the availability exception ends. Specified in ISO 8601 format. The availability exception end time must be at most 365 days in the future.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Both start and end time minutes must be multiple of 5 and seconds and milliseconds must be 0. For example:
+
+valid: 2025-11-26T02:00:00.000Z
+invalid: 2025-11-26T00:02:30.000Z
+We recommend that availability exceptions are created with start and end timestamps with 00:00:00 time in UTC when the listing is using a day-based availability plan. See also availability exceptions with day-based availability plans in the Sharetribe Developer Docs.
+Delete availability exceptions
+HTTP request
+
+POST /v1/api/availability_exceptions/delete
+
+Example request
+
+sdk.availabilityExceptions.delete({
+  id: new UUID("34cf5423-04ee-42c7-8786-2e206ef34a9e")
+}, {
+  expand: false
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "34cf5423-04ee-42c7-8786-2e206ef34a9e"},
+    type: "availabilityException"
+  }
+}
+This API endpoint requires an access token that belongs to the author of the listing to which the given availability exception belongs.
+Command for deleting an availability exception with a given ID.
+
+Body parameters
+Parameter	Description
+id	(uuid) The availability exception ID.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.

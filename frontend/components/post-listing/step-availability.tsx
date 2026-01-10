@@ -1,10 +1,12 @@
 "use client"
 
 import { Plus } from "lucide-react"
-import { useState, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { ScheduleDialog, type DaySchedule } from "./schedule-dialog"
 import { WeeklyScheduleDisplay } from "./weekly-schedule-display"
 import { ExceptionDialog, type Exception } from "./exception-dialog"
+import { createAvailabilityException } from "@/lib/listing-api"
+import { toast } from "sonner"
 
 interface WeeklyDisplaySchedule {
   day: string
@@ -15,6 +17,7 @@ interface WeeklyDisplaySchedule {
 interface StepAvailabilityProps {
   defaultSchedule?: any
   onDefaultScheduleChange?: (value: any) => void
+  listingId?: string | null
 }
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -30,6 +33,7 @@ const getWeekStart = (date: Date): Date => {
 export const StepAvailability = ({
   defaultSchedule,
   onDefaultScheduleChange,
+  listingId,
 }: StepAvailabilityProps) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isExceptionDialogOpen, setIsExceptionDialogOpen] = useState(false)
@@ -37,6 +41,15 @@ export const StepAvailability = ({
   const [savedTimezone, setSavedTimezone] = useState<string>("")
   const [exceptions, setExceptions] = useState<Exception[]>([])
   const [currentWeekStart, setCurrentWeekStart] = useState(new Date())
+
+  // Initialize with defaultSchedule prop if provided
+  useEffect(() => {
+    if (defaultSchedule?.schedules && defaultSchedule?.timezone) {
+      console.log("Initializing with default schedule:", defaultSchedule)
+      setSavedSchedule(defaultSchedule.schedules)
+      setSavedTimezone(defaultSchedule.timezone)
+    }
+  }, [defaultSchedule])
 
   const handleSaveSchedule = (schedules: DaySchedule[], timezone: string) => {
     setSavedSchedule(schedules)
@@ -46,9 +59,43 @@ export const StepAvailability = ({
     }
   }
 
-  const handleSaveException = (exception: Exception) => {
-    setExceptions([...exceptions, exception])
-    // TODO: You can add logic to apply exceptions to the weekly display
+  const handleSaveException = async (exception: Exception) => {
+    // Only create exception if we have a listing ID
+    if (!listingId) {
+      toast.error("Please save your listing first before adding exceptions")
+      return
+    }
+
+    try {
+      // Convert exception data to API format
+      const startDateTime = new Date(`${exception.startDate}T${exception.startTime}:00.000Z`)
+      const endDateTime = new Date(`${exception.endDate}T${exception.endTime}:00.000Z`)
+      
+      // Validate dates
+      if (startDateTime >= endDateTime) {
+        toast.error("End date/time must be after start date/time")
+        return
+      }
+
+      // Determine seats based on exception type
+      const seats = exception.type === "available" ? 1 : 0
+
+      // Create exception via API
+      await createAvailabilityException({
+        listingId,
+        start: startDateTime,
+        end: endDateTime,
+        seats,
+      })
+
+      // Add to local state
+      setExceptions([...exceptions, exception])
+      
+      toast.success(`Exception ${exception.type === "available" ? "added" : "blocked"} successfully`)
+    } catch (error) {
+      console.error("Error creating availability exception:", error)
+      toast.error("Failed to create availability exception. Please try again.")
+    }
   }
 
   const handleWeekChange = (direction: "prev" | "next") => {
@@ -124,6 +171,8 @@ export const StepAvailability = ({
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onSave={handleSaveSchedule}
+        initialSchedules={savedSchedule || undefined}
+        initialTimezone={savedTimezone || undefined}
       />
 
       {/* Exception Dialog */}

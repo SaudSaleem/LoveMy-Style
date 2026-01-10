@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
 import {
   Dialog,
   DialogContent,
@@ -34,6 +34,8 @@ interface ScheduleDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSave?: (schedules: DaySchedule[], timezone: string) => void
+  initialSchedules?: DaySchedule[]
+  initialTimezone?: string
 }
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -73,7 +75,13 @@ const formatTimezone = (tz: string) => {
   }
 }
 
-export const ScheduleDialog = ({ open, onOpenChange, onSave }: ScheduleDialogProps) => {
+export const ScheduleDialog = ({ 
+  open, 
+  onOpenChange, 
+  onSave,
+  initialSchedules,
+  initialTimezone 
+}: ScheduleDialogProps) => {
   
   const handleContinue = () => {
     // Save the schedule data
@@ -108,14 +116,29 @@ export const ScheduleDialog = ({ open, onOpenChange, onSave }: ScheduleDialogPro
     }
   }, [])
 
-  const [timezone, setTimezone] = useState(defaultTimezone)
+  const [timezone, setTimezone] = useState(initialTimezone || defaultTimezone)
   const [schedules, setSchedules] = useState<DaySchedule[]>(
-    DAYS.map((day) => ({
+    initialSchedules || DAYS.map((day) => ({
       day,
       enabled: false,
       timeSlots: [],
     }))
   )
+
+  // Update schedules when initialSchedules prop changes
+  useEffect(() => {
+    if (initialSchedules && initialSchedules.length > 0) {
+      console.log("ScheduleDialog received initial schedules:", initialSchedules)
+      setSchedules(initialSchedules)
+    }
+  }, [initialSchedules])
+
+  // Update timezone when initialTimezone prop changes
+  useEffect(() => {
+    if (initialTimezone) {
+      setTimezone(initialTimezone)
+    }
+  }, [initialTimezone])
 
   const toggleDay = (dayIndex: number) => {
     const newSchedules = [...schedules]
@@ -299,7 +322,7 @@ export const ScheduleDialog = ({ open, onOpenChange, onSave }: ScheduleDialogPro
                                   updateTimeSlot(dayIndex, slot.id, "start", value)
                                 }
                               >
-                                <SelectTrigger className="h-8 px-3.5 text-sm font-medium rounded-[0.3125rem] w-36">
+                                <SelectTrigger className="h-10 px-3.5 text-sm font-medium rounded-[0.3125rem] w-50">
                                   <SelectValue placeholder="Start" />
                                 </SelectTrigger>
                                 <SelectContent className="max-h-80">
@@ -320,7 +343,7 @@ export const ScheduleDialog = ({ open, onOpenChange, onSave }: ScheduleDialogPro
                                 }
                                 disabled={!slot.start}
                               >
-                                <SelectTrigger className="h-8 px-3.5 text-sm font-medium rounded-[0.3125rem] w-36">
+                                <SelectTrigger className="h-10 px-3.5 text-base font-medium rounded-[0.3125rem] w-50">
                                   <SelectValue placeholder="End" />
                                 </SelectTrigger>
                                 <SelectContent className="max-h-80">
@@ -362,7 +385,7 @@ export const ScheduleDialog = ({ open, onOpenChange, onSave }: ScheduleDialogPro
                         <button
                           type="button"
                           onClick={() => addTimeSlot(dayIndex)}
-                          className="flex items-center gap-2 py-1 text-xs font-bold text-foreground hover:text-primary transition-colors self-start"
+                          className="flex items-center gap-2 py-1 text-sm font-bold text-foreground hover:text-primary transition-colors self-start"
                         >
                           <Plus className="w-2.5 h-2.5" />
                           <span>Add another schedule</span>

@@ -33,7 +33,7 @@ const selectTriggerVariants = cva(
         default: [
           "bg-background text-foreground data-[placeholder]:text-muted-foreground",
           "border border-input rounded-md",
-          "h-9 px-3 py-2 text-sm font-medium",
+          "h-12 px-3 py-2 text-sm font-medium",
           "shadow-xs",
           "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
           "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
@@ -42,7 +42,7 @@ const selectTriggerVariants = cva(
         transparent: [
           "bg-background/20 text-background data-[placeholder]:text-background/50",
           "border border-foreground/10 rounded-[10px]",
-          "h-[3.8rem] px-6 py-4 text-lg font-medium",
+          "h-12 px-6 py-4 text-lg font-medium",
           "focus-visible:ring-2 focus-visible:ring-background/40",
           "[&_svg]:text-background [&_svg:not([class*='size-'])]:size-5",
         ],
@@ -126,7 +126,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("text-muted-foreground px-2 py-1.5 text-xs", className)}
+      className={cn("text-muted-foreground px-2 py-1.5 text-base", className)}
       {...props}
     />
   )
@@ -141,7 +141,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-6 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "focus:bg-accent focus:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-base outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-6 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}

@@ -55,8 +55,8 @@ export const StepPricing = ({
   onBookingStartIntervalChange,
   onVariationsChange,
 }: StepPricingProps) => {
-  const isBookingPerPerson = listingType === "daily"
-  const isRetainer = listingType === "weekly" || listingType === "monthly"
+  const isBookingPerPerson = listingType === "per_person"
+  const isRetainer = listingType === "retainer_half" || listingType === "retainer_full"
 
   const addVariation = () => {
     const newVariation: PriceVariation = {
@@ -94,7 +94,7 @@ export const StepPricing = ({
                 {/* Variation Name */}
                 <Field>
                   <FieldLabel className="text-lg font-medium">
-                    Variation name
+                    Variation name <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     type="text"
@@ -108,7 +108,7 @@ export const StepPricing = ({
                 {/* Price Per Session */}
                 <Field>
                   <FieldLabel className="text-lg font-medium">
-                    Price per session
+                    Price per session <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     type="number"
@@ -200,10 +200,10 @@ export const StepPricing = ({
             {/* Separator before booking interval */}
             <div className="border-t border-border" />
 
-            {/* When should bookings start */}
+            {/* Allowed booking start times */}
             <Field>
               <FieldLabel className="text-lg font-medium mb-6">
-                When should bookings start?
+              Allowed booking start times
               </FieldLabel>
               <RadioGroup
                 value={bookingStartInterval}
@@ -257,7 +257,7 @@ export const StepPricing = ({
             {/* Non-Retainer Types - Single Price Field */}
             <Field>
               <FieldLabel className="text-lg font-medium">
-                {isBookingPerPerson ? "Price per session" : "Price Per Hour (£)"}
+                {isBookingPerPerson ? "Price per session" : "Price Per Hour (£)"} <span className="text-destructive">*</span>
               </FieldLabel>
               <Input
                 type="number"
@@ -313,11 +313,11 @@ export const StepPricing = ({
               <div className="border-t border-border" />
             )}
 
-            {/* When should bookings start - Only for Booking Per Person */}
+            {/* Allowed booking start times - Only for Booking Per Person */}
             {isBookingPerPerson && (
               <Field>
                 <FieldLabel className="text-lg font-medium mb-6">
-                  When should bookings start?
+                Allowed booking start times
                 </FieldLabel>
                 <RadioGroup
                   value={bookingStartInterval}

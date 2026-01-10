@@ -1,0 +1,186 @@
+Images
+API prefix
+
+/v1/api/images
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "5a8f34f6-202c-4916-af7a-53d56004e872"},
+    type: "image",
+    attributes: {
+      variants: {
+        default: {
+          name: "default",
+          width: 720,
+          height: 540,
+          url: "https://www.example.com/images/5a8f34f6-202c-4916-af7a-53d56004e872"
+        },
+        "landscape-crop": {
+          name: "landscape-crop",
+          width: 800,
+          height: 600,
+          url: "https://www.example.com/images/5a8f34f6-202c-4916-af7a-53d56004e872?v=landscape-crop"
+        },
+        "landscape-crop2x": {
+          name: "landscape-crop2x",
+          width: 1600,
+          height: 1200,
+          url: "https://www.example.com/images/5a8f34f6-202c-4916-af7a-53d56004e872?v=landscape-crop2x"
+        }
+      }
+    }
+  }
+}
+The image resource represents user profile and listing images. Images can only be uploaded as JPG, PNG, or non-animated GIF.
+
+ All /images/* API endpoints require an authenticated user access token.
+image resource format
+Attribute	Description
+variants	(object) Object containing image variant information. Keys are variant names and values are objects representing the variant.
+variants.*.width	(number) The actual width of the image in pixels after the transformation corresponding to the variant.
+variants.*.height	(number) The actual height of the image in pixels after the transformation corresponding to the variant.
+variants.*.url	(string) The public URL for the image variant. Always use the returned URL exactly as returned by the API. Do not attempt to manually construct an image URL.
+variants.*.name	(string) The variant name. Same as the key.
+Image variants
+An example request that fetches a listing with two image variants: a predefined one and a custom one that is defined in the request.
+
+const sdkUtil = sharetribeSdk.util;
+var listingId = new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f");
+
+sdk.listings.show({
+  id: listingId,
+  include: ["images"],
+  "fields.image": ["variants.square-small", "variants.my-variant"],
+  "imageVariant.my-variant": sdkUtil.objectQueryString({
+    w: 320,
+    h: 640,
+    fit: 'scale'
+  })
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+{
+  data: {
+    id: UUID {uuid: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f"},
+    type: "listing",
+    attributes: {...},
+    relationships: {
+      images: {
+        data: [
+          {
+            id: UUID {uuid: "4617c584-edfd-49e9-be43-2f1d50fb6e35"},
+            type: "image"
+          }
+        ]
+      }
+    }
+  },
+  included: [
+    {
+      id: UUID {uuid: "4617c584-edfd-49e9-be43-2f1d50fb6e35"},
+      type: "image",
+      attributes: {
+        variants: {
+          "my-variant": {
+            height: 640,
+            width: 320,
+            url: "https://www.example.com/image/5f2a6d44-c826-4a20-aae8-4c24b80b8dc6",
+            name: "my-variant"
+          },
+          "square-small": {
+            height: 240,
+            width: 240,
+            url: "https://www.example.com/image/5f2a6d65-28fe-49c5-9218-8c6a3924349a",
+            name: "square-small"
+          }
+        }
+      }
+    }
+  ]
+}
+Unlike other resource attributes, variants other than default need to be explicitly requested via Sparse attributes query.
+Predefined image variants
+The following image variants are available for profile and listing images:
+
+Variant	Fit mode	Width	Height
+default	scale	750px	750px
+landscape-crop	crop	400px	267px
+landscape-crop2x	crop	800px	533px
+landscape-crop4x	crop	1600px	1066px
+landscape-crop6x	crop	2400px	1602px
+scaled-small	scale	320px	320px
+scaled-medium	scale	750px	750px
+scaled-large	scale	1024px	1024px
+scaled-xlarge	scale	2400px	2400px
+square-small	crop	240px	240px
+square-small2x	crop	480px	480px
+facebook	crop	1200px	630px
+twitter	crop	600px	314px
+Custom image variants
+To request a custom image variant, a sparse attribute definition needs to be accompanied with a corresponding image variant definition. The definition is passed in a imageVariant.[VARIANT NAME] query parameter: ?fields.image=variants.my-variant&imageVariant.my-variant=w:320;h:640;fit:scale.
+
+The imageVariant.* parameter contains semicolon-separated key:value pairs describing the image variant. The following keys and values are supported:
+
+Parameter	Description
+w	(integer) Image width. Value must be between 8 and 3072. w or h can be omitted when fit is scale.
+h	(integer) Image height. Value must be between 8 and 3072. w or h can be omitted when fit is scale.
+fit	(string) Fit mode for resizing the original image. Accepts values scale and crop. See descriptions of different fit modes below.
+The amount of custom variants that can be requested with a single request is limited to 10.
+
+Variant fit modes
+Fit mode	Description
+scale	Resizes the image to fit within the width and height dimensions preserving the image aspect ratio without cropping. The actual image smaller side will vary depending on the image aspect ratio. If image width or height is omitted image will be scaled using the provided dimension while maintaining aspect ratio.
+crop	Resizes the image to fit both dimensions and crops away the excess. Uses edge detection algorithm for determining which portion of the image to center the crop on.
+Upload image
+HTTP request
+
+POST /v1/api/images/upload
+
+Example request
+
+// file is e.g. the value of an HTML <input type="file" ...> element.
+var file = document.getElementById('myFile').files[0];
+sdk.images.upload({
+  image: file
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "5a8f34f6-202c-4916-af7a-53d56004e872"},
+    type: "image",
+    attributes: {
+      variants: {
+        default: {
+          width: 720,
+          height: 540,
+          url: "https://www.example.com/images/5a8f34f6-202c-4916-af7a-53d56004e872"
+        }
+      }
+    }
+  }
+}
+This API endpoint requires authenticated user access token.
+Command for uploading a new image. The returned image can subsequently be used as a user profile image or a listing image.
+
+The maximum allowed file size is 20MB.
+
+If an uploaded image is left unused for more than 1 hour, it will be automatically deleted and its ID will no longer be valid.
+Multipart body parameters
+Note that this API endpoint requires that the body be sent as multipart/form-data
+Parameter	Description
+image	The image content.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+400	image-invalid-content	The uploaded image is in an unsupported format.
+413	request-upload-over-limit	The uploaded file is too large.

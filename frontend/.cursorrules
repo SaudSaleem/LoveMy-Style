@@ -14,6 +14,7 @@
 - **Semantic Tokens:**
   - For white/base backgrounds: Use `bg-background`.
   - For black/dark backgrounds: Use `bg-foreground`.
+  - For color #ED127B use "primary", for example `text-primary`
   - For text: Use `text-foreground` (or `text-background` if on dark).
   - For brand/accent colors (e.g., pink): Use `bg-primary` or `text-primary`.
 - **CSS Strategy:** Do not use standard CSS files or modules; always use Tailwind utility classes.

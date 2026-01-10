@@ -133,7 +133,7 @@ export const ExceptionDialog = ({ open, onOpenChange, onSave }: ExceptionDialogP
                   <Select value={startTime} onValueChange={setStartTime}>
                     <SelectTrigger className="h-15 px-6 text-lg font-medium rounded-[0.625rem]">
                     <div className="relative">
-                      <Clock className="absolute left-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+                      {/* <Clock className="absolute left-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" /> */}
                       <SelectValue placeholder="Select time" className="ml-4" />
                     </div>
                     </SelectTrigger>
@@ -171,8 +171,8 @@ export const ExceptionDialog = ({ open, onOpenChange, onSave }: ExceptionDialogP
                   <Select value={endTime} onValueChange={setEndTime}>
                     <SelectTrigger className="h-15 px-6 text-lg font-medium rounded-[0.625rem]">
                         <div className="relative">
-                            <Clock className="absolute left-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
-                            <SelectValue placeholder="Select time" className="ml-4" />
+                            {/* <Clock className="absolute left-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" /> */}
+                            <SelectValue placeholder="Select time" className="ml-8" />
                         </div>
                     </SelectTrigger>
                     <SelectContent>

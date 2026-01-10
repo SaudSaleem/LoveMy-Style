@@ -28,7 +28,7 @@ export const StepLocation = ({
         {/* Address with Autocomplete */}
         <Field>
           <FieldLabel className="text-lg font-medium">
-            Address
+            Address <span className="text-destructive">*</span>
           </FieldLabel>
           <LocationCombobox
             value={address}

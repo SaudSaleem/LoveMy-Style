@@ -8,9 +8,11 @@ interface StepNavigationProps {
   totalSteps: number
   onBack?: () => void
   onNext?: () => void
+  onPublish?: () => void
   canGoBack?: boolean
   canGoNext?: boolean
   isLastStep?: boolean
+  isLoading?: boolean
 }
 
 export const StepNavigation = ({
@@ -18,9 +20,11 @@ export const StepNavigation = ({
   totalSteps,
   onBack,
   onNext,
+  onPublish,
   canGoBack = true,
   canGoNext = true,
   isLastStep = false,
+  isLoading = false,
 }: StepNavigationProps) => {
   return (
     <div className="w-full">
@@ -29,17 +33,17 @@ export const StepNavigation = ({
         <Button
           variant="outline"
           onClick={onBack}
-          disabled={!canGoBack}
+          disabled={!canGoBack || isLoading}
         >
           Back
         </Button>
 
         <Button
           variant="primary"
-          onClick={onNext}
-          disabled={!canGoNext}
+          onClick={isLastStep ? onPublish : onNext}
+          disabled={!canGoNext || isLoading}
         >
-          {isLastStep ? "Publish Listing" : "Next"}
+          {isLoading ? "Saving..." : isLastStep ? "Publish Listing" : "Next"}
         </Button>
       </div>
 
