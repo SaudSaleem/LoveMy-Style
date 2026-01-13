@@ -86,7 +86,7 @@ export default function AccountSettingsPage() {
   const handleDashboardTabChange = (tab: "listings" | "profile" | "account") => {
     setDashboardTab(tab)
     if (tab === "listings") {
-      router.push("/listings")
+      router.push("/my-listings")
     } else if (tab === "profile") {
       router.push("/profile-settings")
     }

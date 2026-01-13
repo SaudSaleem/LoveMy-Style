@@ -96,7 +96,7 @@ export default function ProfileSettingsPage() {
   const handleTabChange = (tab: "listings" | "profile" | "account") => {
     setActiveTab(tab)
     if (tab === "listings") {
-      router.push("/listings")
+      router.push("/my-listings")
     } else if (tab === "account") {
       router.push("/account-settings")
     }
@@ -249,7 +249,7 @@ export default function ProfileSettingsPage() {
   }
 
   const handleViewListing = () => {
-    router.push("/listings")
+    router.push("/my-listings")
   }
 
   if (isLoading) {

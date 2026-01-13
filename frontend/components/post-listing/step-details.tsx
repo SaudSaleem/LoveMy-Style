@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
+import { LISTING_TYPES, CATEGORIES, SUBCATEGORIES, type CategoryValue } from "@/constants"
 
 interface StepDetailsProps {
   listingType?: string
@@ -57,10 +58,11 @@ export const StepDetails = ({
               <SelectValue placeholder="Select a listing type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="hourly">Hourly Booking</SelectItem>
-              <SelectItem value="per_person">Booking per person</SelectItem>
-              <SelectItem value="retainer_half">1/2 Day Retainer</SelectItem>
-              <SelectItem value="retainer_full">Full Day Retainer</SelectItem>
+              {LISTING_TYPES.map((type) => (
+                <SelectItem key={type.value} value={type.value}>
+                  {type.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </Field>
@@ -75,14 +77,11 @@ export const StepDetails = ({
               <SelectValue placeholder="Select a category" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="executive-strategy">Executive & Strategy</SelectItem>
-              <SelectItem value="brand-product-creative">Brand, Product & Creative</SelectItem>
-              <SelectItem value="sales-channel-management">Sales & Channel Management</SelectItem>
-              <SelectItem value="marketing-brand-growth-pr">Marketing, Brand Growth & PR</SelectItem>
-              <SelectItem value="finance-admin-commercial">Finance, Admin & Commercial</SelectItem>
-              <SelectItem value="people-culture-esg">People, Culture & ESG</SelectItem>
-              <SelectItem value="technology-data">Technology & Data</SelectItem>
-              <SelectItem value="emerging-departments">Emerging Departments</SelectItem>
+              {CATEGORIES.map((cat) => (
+                <SelectItem key={cat.value} value={cat.value}>
+                  {cat.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </Field>
@@ -97,11 +96,16 @@ export const StepDetails = ({
               <SelectValue placeholder="Select a subcategory" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ceo">Chief Executive Officer (CEO)</SelectItem>
-              <SelectItem value="cfo">Chief Financial Officer (CFO)</SelectItem>
-              <SelectItem value="cpo">Chief Product Officer (CPO)</SelectItem>
-              <SelectItem value="coo">Chief Operations Officer (COO)</SelectItem>
-              <SelectItem value="cto">Chief Technology Officer (CTO)</SelectItem>
+              {category && SUBCATEGORIES[category as CategoryValue]?.map((subcat) => (
+                <SelectItem key={subcat.value} value={subcat.value}>
+                  {subcat.label}
+                </SelectItem>
+              ))}
+              {!category && (
+                <SelectItem value="placeholder" disabled>
+                  Please select a category first
+                </SelectItem>
+              )}
             </SelectContent>
           </Select>
         </Field>

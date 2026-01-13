@@ -1,0 +1,142 @@
+Time slots
+Example resource
+
+// Day-based time slot
+{
+  data: {
+    id: UUID {uuid: "d479cd2d-5890-405a-b895-20a9a1ffdde7"},
+    type: "timeSlot",
+    attributes: {
+      type: "time-slot/day",
+      seats: 3,
+      start: new Date("2025-04-22T00:00:00.000Z"),
+      end: new Date("2025-04-23T00:00:00.000Z")
+    }
+  }
+}
+
+// Time-based time slot
+{
+  data: {
+    id: UUID {uuid: "d479cd2d-5890-405a-b895-20a9a1ffdde8"},
+    type: "timeSlot",
+    attributes: {
+      type: "time-slot/time",
+      seats: 3,
+      start: new Date("2025-04-22T17:30:00.000Z"),
+      end: new Date("2025-04-23T10:15:00.000Z")
+    }
+  }
+}
+The timeSlot resource type represents information about a time interval available for booking. Note that the meaning of "available" depends both on the defined availability configuration and on the type of actions used within a specific transaction process.
+
+See our Listing availability management article for more detailed information.
+
+As all API resources, timeSlot resources have IDs. However, their IDs are ephemeral and will change across requests.
+timeSlot resource format
+Attribute	Description
+type	(string) The type of the slot. One of time-slot/day or time-slot/time.
+seats	(number) Amount of seats available to be booked during the time slot. seats is always positive as time slots with no seats available are not returned in time slots queries.
+start	(string, timestamp) The date and time the time slot starts in ISO 8601 format.
+end	(string, timestamp) The date and time the time slot ends in ISO 8601 format. The range is exclusive on the end side.
+timeSlot types
+Type	Description
+time-slot/day	The time slot represents a calendar day. The time component should be ignored. Its start timestamp is normalized to 00:00:00 UTC on the day and end timestamp is normalized to 00:00:00 UTC on the next day.
+time-slot/time	The time slot represents a concrete time interval with absolute start and end times. The time interval may have arbitrary length.
+Query time slots
+HTTP request
+
+GET /v1/api/timeslots/query
+
+Example request
+
+// Query available timeslots between 19th and 24th
+// assuming there is a booking from 20th to 22nd.
+sdk.timeslots.query({
+  listingId: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f"),
+  start: new Date("2025-04-19T00:00:00.000Z"),
+  end: new Date("2025-04-24T00:00:00.000Z")
+}).then(res => {
+  // res.data comains the response data
+});
+Example response
+
+{
+  data: [
+    {
+      id: UUID {uuid: "d479cd2d-5890-405a-b895-20a9a1ffdde7"},
+      type: "timeSlot",
+      attributes: {
+        type: "time-slot/day",
+        seats: 3,
+        start: new Date("2025-04-19T00:00:00.000Z"),
+        end: new Date("2025-04-20T00:00:00.000Z")
+      }
+    },
+    {
+      id: UUID {uuid: "2698b352-b7b5-4fd8-9303-31aa96957556"},
+      type: "timeSlot",
+      attributes: {
+        type: "time-slot/day",
+        seats: 1,
+        start: new Date("2025-04-22T00:00:00.000Z"),
+        end: new Date("2025-04-23T00:00:00.000Z")
+      }
+    },
+    {
+      id: UUID {uuid: "4f0ae8dc-f08e-46da-935d-f33aab6459b0"},
+      type: "timeSlot",
+      attributes: {
+        type: "time-slot/day",
+        seats: 10,
+        start: new Date("2025-04-23T00:00:00.000Z"),
+        end: new Date("2025-04-24T00:00:00.000Z")
+      }
+    }
+  ],
+  meta: {
+    totalItems: 3,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}
+Query available time slots for given listing.
+
+Query parameters
+Maximum value for the perPage parameter when paginating time slots query responses is 500 instead of the standard 100. See pagination.
+Parameter	Description
+listingId	(uuid) The ID of the listing.
+start	(timestamp) Start time of the interval to query for in ISO 8601 format. The start time must be between one day in the past and 366 days in the future.
+end	(timestamp) End time of the interval to query for (exclusive) in ISO 8601 format. The end time must be after the start time and at most either 366 days in the future and at most 90 days from the start time.
+intervalDuration	(string, optional) Query time slots by dividing the queried interval between start and end into sub-intervals. Time slots appearing in or overlapping with a sub-interval are matched based on the minDurationStartingInInterval and maxPerInterval params. The value is an ISO 8601 period duration definition*. Note, that only minute, hour, day, and week designators are allowed in the duration definition. This can only be used with listings that have time-based availability. Defaults to the duration in minutes between start and end, formatted as an ISO 8601 period (e.g., "PT1440M" for a 24-hour range).
+maxPerInterval	(integer, optional) Maximum number of time slots that are included inside a sub-interval. Other time slots in the sub-interval are filtered out. The selected time slots within each sub-interval are guaranteed to be non-overlapping, maximizing temporal spread. Defaults to no limit.
+minDurationStartingInInterval	(integer, optional) A duration in number of minutes. When explicitly provided in the query, this parameter causes the endpoint to match and return expanded intervals (see below). Controls if a time slot is counted towards maxPerInterval in given sub-interval. In a sub-interval where a time slot starts in, the whole duration of the time slot is compared to minDurationStartingInInterval. If the time slot extends to a subsequent sub-interval, there only the overlapping time between the sub-interval and time slot is compared to minDurationStartingInInterval. For example, a time slot starts 15 minutes before sub-interval a ends and ends 15 minutes after the next sub-interval, b, starts. If minDurationStartingInInterval is set to 20, this time slot counts towards maxPerInterval in sub-interval a but not in sub-interval b. Defaults to 5 (minutes).
+intervalAlign	(timestamp, optional) Defines the point in time from which sub-intervals start to run. Value must be equal or later than one intervalDuration before start and before or equal to start. Defaults to the value of start.
+* Note, that different duration definitions affect how daylight saving time (DST) affects interval division. For example, defining an interval of "P1D" considers DST and may produce a 23 or a 25 hour interval on DST change but always procuding intervals that start and end on the same hour of the day. On the other hand, describing the same duration in hours with "PT24H" produces intervals that are always 24 hours long but when occurring during DST, the intervals shift by one hour forward or backward. So, when creating an interval of one day, it's good to set the interval duration to "P1D" in order to ensure that the intervals change on the same hour also after a DST change unless the desired behaviour is something else.
+
+Expanded time slots
+When querying time-based availability and explicitly providing minDurationStartingInInterval in the query, the query returns expanded time slots. Expanded intervals show the maximum continuous booking duration available for a given number of available seats.
+
+Regular time slots query returns discrete time intervals for each time interval with availability:
+
+Regular intervals (without minDurationStartingInInterval):
+10:00-11:00, 3 seats
+11:00-12:00, 1 seat (capacity bottleneck)
+12:00-13:00, 3 seats
+With expanded intervals, these are transformed to show the full extent of continuous availability for a given number of available seats:
+
+Expanded intervals:
+10:00-13:00, 1 seat (full 3-hour range at the minimum capacity)
+10:00-11:00, 3 seats (additional capacity in first hour)
+12:00-13:00, 3 seats (additional capacity in last hour)
+Non-overlapping behavior
+When maxPerInterval is greater than 1, the returned intervals within each period do not overlap. This maximizes temporal spread and prevents returning nested intervals. For example, given the following available timeslots:
+
+10:00-11:00, 1 seat
+11:00-12:00, 2 seats
+15:00-16:00, 1 seat
+querying with maxPerInterval=2, the response would contain data about the following timeslots:
+
+timeslot 1: 10:00-12:00, 1 seat
+timeslot 2: 15:00-16:00, 1 seat

@@ -5,7 +5,7 @@ import type { PriceVariation, PhotoFile } from "@/components/post-listing"
 import type { MapboxFeature } from "@/lib/geocode"
 import { toast } from "sonner"
 import { FileText, Images, DollarSign, Calendar, MapPin } from "lucide-react"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import {
     createDraftListing,
@@ -17,7 +17,7 @@ import {
     fetchListing
 } from "@/lib/listing-api"
 
-export default function PostListingPage() {
+function PostListingContent() {
     const searchParams = useSearchParams()
     const editListingId = searchParams.get('id')
     const targetStep = searchParams.get('step') // Get the target step from URL
@@ -519,7 +519,7 @@ export default function PostListingPage() {
             await publishDraftListing(listingId)
             toast.success("Listing published successfully!")
             // Redirect to listings page or dashboard
-            window.location.href = "/listings"
+            window.location.href = "/my-listings"
         } catch (error) {
             console.error("Error publishing listing:", error)
             toast.error("Failed to publish listing. Please try again.")
@@ -635,5 +635,20 @@ export default function PostListingPage() {
                 />
             </div>
         </div>
+    )
+}
+
+export default function PostListingPage() {
+    return (
+        <Suspense fallback={
+            <div className="flex items-center justify-center min-h-screen">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="text-2xl font-bold">Loading...</div>
+                    <div className="text-lg text-muted-foreground">Please wait</div>
+                </div>
+            </div>
+        }>
+            <PostListingContent />
+        </Suspense>
     )
 }

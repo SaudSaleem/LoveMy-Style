@@ -64,7 +64,7 @@ export function AuthTabs({ defaultTab = "login" }: AuthTabsProps) {
       })
 
       toast.success("Login successful!")
-      router.push('/')
+      window.location.href = '/'
     } catch (error: any) {
       console.error("Login error:", error)
       

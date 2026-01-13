@@ -45,6 +45,7 @@ export function Listings() {
               (item: any) => item.id.uuid === imageRelationship.id.uuid && item.type === "image"
             )
             if (imageData) {
+              // @ts-ignore
               imageUrl = imageData.attributes?.variants?.default?.url
             }
           }

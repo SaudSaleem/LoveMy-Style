@@ -1,0 +1,774 @@
+"use client";
+
+import * as React from "react";
+import { useParams } from "next/navigation";
+import { clientSdk } from "@/lib/sharetribe.client";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, MapPin, Calendar as CalendarIcon, User, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  formatPrice,
+  getCategoryLabel,
+  getSubcategoryLabel,
+  formatListingTypeLabel,
+  getPriceSuffix,
+} from "@/constants";
+
+// Import UUID type
+type UUID = { uuid: string };
+
+// TimeSlot type from API
+interface TimeSlot {
+  id: UUID;
+  type: string;
+  attributes: {
+    type: "time-slot/day" | "time-slot/time";
+    seats: number;
+    start: Date;
+    end: Date;
+  };
+}
+
+export default function ListingDetailPage() {
+  const params = useParams();
+  const listingId = params.id as string;
+  const [listing, setListing] = React.useState<any>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = React.useState<string | null>(null);
+  const [isOwner, setIsOwner] = React.useState(false);
+  
+  // Booking state
+  const [timeSlots, setTimeSlots] = React.useState<TimeSlot[]>([]);
+  const [isLoadingTimeSlots, setIsLoadingTimeSlots] = React.useState(false);
+  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(undefined);
+  const [startTime, setStartTime] = React.useState<string>("");
+  const [endTime, setEndTime] = React.useState<string>("");
+  const [currentMonth, setCurrentMonth] = React.useState<Date>(new Date());
+  const [bookingBreakdown, setBookingBreakdown] = React.useState<any>(null);
+  const [isLoadingBreakdown, setIsLoadingBreakdown] = React.useState(false);
+
+  // Fetch current user
+  React.useEffect(() => {
+    const fetchCurrentUser = async () => {
+      try {
+        const response = await clientSdk.currentUser.show();
+        setCurrentUserId(response.data.data.id.uuid);
+      } catch (err) {
+        // User is not logged in
+        console.log("User not logged in");
+      }
+    };
+
+    fetchCurrentUser();
+  }, []);
+
+  React.useEffect(() => {
+    const fetchListing = async () => {
+      try {
+        // Create UUID object
+        const uuid: UUID = { uuid: listingId };
+        
+        const response = await clientSdk.listings.show({
+          id: listingId  as any,
+          include: ["author", "author.profileImage", "images"],
+        });
+
+        setListing(response.data);
+
+        // Check if current user is the owner
+        const authorId = response.data.data.relationships?.author?.data?.id?.uuid;
+        if (currentUserId && authorId && currentUserId === authorId) {
+          setIsOwner(true);
+        }
+      } catch (err: any) {
+        console.error("Error fetching listing:", err);
+        setError("Failed to load listing");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (listingId) {
+      fetchListing();
+    }
+  }, [listingId, currentUserId]);
+
+  // Function to fetch timeslots for a specific month
+  const fetchTimeSlotsForMonth = React.useCallback(async (month: Date) => {
+    if (!listing || !listing.data?.attributes?.publicData?.listingType) return;
+    
+    const listingType = listing.data.attributes.publicData.listingType;
+    
+    // Only fetch timeslots for hourly listings
+    if (listingType !== "hourly") return;
+    
+    setIsLoadingTimeSlots(true);
+    try {
+      // Get start of the month
+      const startOfMonth = new Date(month.getFullYear(), month.getMonth(), 1);
+      
+      // Get end of the month (first day of next month)
+      const endOfMonth = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+      
+      // Don't fetch past dates
+      const now = new Date();
+      const queryStart = startOfMonth < now ? now : startOfMonth;
+      
+      const response = await clientSdk.timeslots.query({
+        listingId: listingId as any,
+        start: queryStart.toISOString() as any,
+        end: endOfMonth.toISOString() as any,
+      });
+
+      setTimeSlots(response.data.data as any || []);
+    } catch (err: any) {
+      console.error("Error fetching timeslots:", err);
+    } finally {
+      setIsLoadingTimeSlots(false);
+    }
+  }, [listing, listingId]);
+
+  // Fetch time slots when listing is loaded or current month changes
+  React.useEffect(() => {
+    if (listing && listing.data?.attributes?.publicData?.listingType === "hourly") {
+      fetchTimeSlotsForMonth(currentMonth);
+    }
+  }, [listing, currentMonth, fetchTimeSlotsForMonth]);
+
+  // Handle month change in calendar
+  const handleMonthChange = (newMonth: Date) => {
+    setCurrentMonth(newMonth);
+  };
+
+  // Fetch booking breakdown when date and times are selected
+  React.useEffect(() => {
+    const fetchBookingBreakdown = async () => {
+      if (!selectedDate || !startTime || !endTime) {
+        setBookingBreakdown(null);
+        return;
+      }
+
+      setIsLoadingBreakdown(true);
+      try {
+        // Combine date with time to create full timestamps
+        const [startHours, startMinutes] = startTime.split(":").map(Number);
+        const [endHours, endMinutes] = endTime.split(":").map(Number);
+
+        const bookingStart = new Date(selectedDate);
+        bookingStart.setHours(startHours, startMinutes, 0, 0);
+
+        const bookingEnd = new Date(selectedDate);
+        bookingEnd.setHours(endHours, endMinutes, 0, 0);
+
+        
+      // Change the URL to your local Express server
+      //   const responses = await fetch("http://localhost:4000/test-booking", {
+      //     method: "POST",
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //     },
+      //     // IMPORTANT: This allows cookies to travel to the backend
+      //     credentials: "include", 
+      //     body: JSON.stringify({
+      //       listingId: listingId, // Ensure this is just the string UUID
+      //       bookingStart: bookingStart.toISOString(),
+      //       bookingEnd: bookingEnd.toISOString(),
+      //       transition: 'transition/request-payment',
+      //       processAlias:  "default-booking/release-1",
+      //     }),
+      //   });
+
+      //   if (!responses.ok) {
+      //     const errorData = await responses.json();
+      //     console.error('API error:', errorData);
+      //     throw new Error(errorData.details?.errors[0]?.title || "Failed to fetch");
+      //   }
+
+      // const datas = await responses.json();
+      // console.log("Success from Express!", datas);
+        // Call secure API endpoint that will use trusted context
+        const response = await fetch("/api/booking-breakdown", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            listingId: listingId,
+            bookingStart: bookingStart.toISOString(),
+            bookingEnd: bookingEnd.toISOString(),
+            transition: 'transition/request-payment',
+            processAlias: listing.data.attributes.publicData.transactionProcessAlias || "default-booking/release-1",
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error('API error:', errorData);
+          throw new Error(errorData.error || "Failed to fetch booking breakdown");
+        }
+
+        const data = await response.json();
+        setBookingBreakdown(data);
+      } catch (err: any) {
+        console.error("Error fetching booking breakdown:", err);
+        setBookingBreakdown(null);
+      } finally {
+        setIsLoadingBreakdown(false);
+      }
+    };
+
+    fetchBookingBreakdown();
+  }, [selectedDate, startTime, endTime, listingId, listing]);
+
+  // Handle actual booking confirmation
+  const handleBookNow = async () => {
+    if (!selectedDate || !startTime || !endTime) return;
+
+    try {
+      // Combine date with time to create full timestamps
+      const [startHours, startMinutes] = startTime.split(":").map(Number);
+      const [endHours, endMinutes] = endTime.split(":").map(Number);
+
+      const bookingStart = new Date(selectedDate);
+      bookingStart.setHours(startHours, startMinutes, 0, 0);
+
+      const bookingEnd = new Date(selectedDate);
+      bookingEnd.setHours(endHours, endMinutes, 0, 0);
+
+      console.log('Calling initiate-booking API...');
+
+      // Call secure API endpoint that will use trusted context
+      const response = await fetch("/api/initiate-booking", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          listingId: listingId,
+          bookingStart: bookingStart.toISOString(),
+          bookingEnd: bookingEnd.toISOString(),
+          processAlias: listing.data.attributes.publicData.transactionProcessAlias || "default-booking/release-1",
+          transition: 'transition/request-payment',
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('API error:', errorData);
+        throw new Error(errorData.error || "Failed to initiate booking");
+      }
+
+      const data = await response.json();
+
+      // TODO: Handle successful booking (redirect to confirmation page, etc.)
+      console.log("Booking successful:", data);
+    } catch (err: any) {
+      console.error("Error initiating booking:", err);
+      alert("Failed to complete booking. Please try again.");
+    }
+  };
+
+  // Helper function to calculate booking duration in hours
+  const calculateBookingHours = (start: string, end: string): number => {
+    const [startHours, startMinutes] = start.split(":").map(Number);
+    const [endHours, endMinutes] = end.split(":").map(Number);
+    
+    const startTotalMinutes = startHours * 60 + startMinutes;
+    const endTotalMinutes = endHours * 60 + endMinutes;
+    
+    return (endTotalMinutes - startTotalMinutes) / 60;
+  };
+
+  // Helper function to format date and time for display
+  const formatBookingDateTime = (date: Date | undefined, time: string): string => {
+    if (!date) return "";
+    
+    const dayName = date.toLocaleDateString("en-US", { weekday: "short" });
+    const day = date.getDate();
+    const month = date.toLocaleDateString("en-US", { month: "short" });
+    
+    return `${dayName} ${time}\n${day} ${month}`;
+  };
+
+  // Helper function to get available dates from timeslots
+  const getAvailableDates = React.useMemo(() => {
+    const dates = new Set<string>();
+    timeSlots.forEach((slot) => {
+      const startDate = new Date(slot.attributes.start);
+      const dateString = startDate.toISOString().split("T")[0];
+      dates.add(dateString);
+    });
+    return Array.from(dates).map((dateStr) => new Date(dateStr));
+  }, [timeSlots]);
+
+  // Helper function to check if a date is available
+  const isDateAvailable = (date: Date) => {
+    const dateString = date.toISOString().split("T")[0];
+    return getAvailableDates.some(
+      (availableDate) => availableDate.toISOString().split("T")[0] === dateString
+    );
+  };
+
+  // Get available time slots for selected date
+  const getAvailableTimesForDate = React.useMemo(() => {
+    if (!selectedDate) return [];
+    
+    const selectedDateString = selectedDate.toISOString().split("T")[0];
+    const slotsForDate = timeSlots.filter((slot) => {
+      const slotDateString = new Date(slot.attributes.start).toISOString().split("T")[0];
+      return slotDateString === selectedDateString;
+    });
+
+    return slotsForDate;
+  }, [selectedDate, timeSlots]);
+
+  // Generate time options based on available slots
+  const getTimeOptions = (isEndTime: boolean = false) => {
+    if (getAvailableTimesForDate.length === 0) return [];
+    
+    const times: string[] = [];
+    getAvailableTimesForDate.forEach((slot) => {
+      const start = new Date(slot.attributes.start);
+      const end = new Date(slot.attributes.end);
+      
+      // Generate hourly intervals
+      let current = new Date(start);
+      while (current < end) {
+        const hours = current.getHours().toString().padStart(2, "0");
+        const minutes = current.getMinutes().toString().padStart(2, "0");
+        const timeString = `${hours}:${minutes}`;
+        
+        if (!times.includes(timeString)) {
+          times.push(timeString);
+        }
+        
+        current.setMinutes(current.getMinutes() + 30); // 30-minute intervals
+      }
+    });
+    
+    return times.sort();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (error || !listing) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center p-6">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Listing not found</h1>
+          <Link href="/search">
+            <Button variant="secondary">Back to search</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const attributes = listing.data.attributes;
+  const publicData = attributes.publicData || {};
+  const price = attributes.price;
+  const images = listing.included?.filter((item: any) => item.type === "image") || [];
+  const author = listing.included?.find((item: any) => item.type === "user");
+  const authorProfile = author?.attributes?.profile;
+  const authorImage = listing.included?.find(
+    (item: any) => item.type === "image" && item.id?.uuid === author?.relationships?.profileImage?.data?.id?.uuid
+  );
+
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="max-w-7xl mx-auto px-6 py-8 sm:px-12">
+        {/* Back Button */}
+        <Link
+          href="/search"
+          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to search</span>
+        </Link>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Left Column - Images */}
+          <div className="space-y-4">
+            {images.length > 0 ? (
+              <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden relative">
+                <Image
+                  src={images[0].attributes?.variants?.default?.url}
+                  alt={attributes.title}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
+                <User className="w-24 h-24 text-gray-400" />
+              </div>
+            )}
+            {images.length > 1 && (
+              <div className="grid grid-cols-4 gap-4">
+                {images.slice(1, 5).map((image: any, index: number) => (
+                  <div key={index} className="aspect-square bg-gray-100 rounded-lg overflow-hidden relative">
+                    <Image
+                      src={image.attributes?.variants?.default?.url}
+                      alt={`${attributes.title} ${index + 2}`}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right Column - Details */}
+          <div className="space-y-6">
+            <div>
+              <p className="text-3xl font-bold text-primary mb-2">
+                {formatPrice(price)} <span className="text-lg text-gray-600">{getPriceSuffix(publicData.listingType)}</span>
+              </p>
+              <h1 className="text-3xl font-bold text-gray-900 mb-4">{attributes.title}</h1>
+              
+              {/* Author Info */}
+              <div className="flex items-center gap-3 py-4 border-y border-gray-200">
+                {authorImage ? (
+                  <Image
+                    src={authorImage.attributes?.variants?.default?.url}
+                    alt={authorProfile?.displayName || "Author"}
+                    width={48}
+                    height={48}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-semibold">
+                    {authorProfile?.abbreviatedName || "U"}
+                  </div>
+                )}
+                <div>
+                  <p className="font-semibold text-gray-900">
+                    {authorProfile?.displayName || `${authorProfile?.firstName || ""} ${authorProfile?.lastName || ""}`.trim()}
+                  </p>
+                  <p className="text-sm text-gray-600">Expert</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Description</h2>
+              <p className="text-gray-700 whitespace-pre-wrap">{attributes.description}</p>
+            </div>
+
+            {/* Details */}
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Details</h2>
+              <div className="space-y-3">
+                {publicData.category && (
+                  <div className="flex items-start gap-3">
+                    <span className="text-gray-600 min-w-[120px]">Category:</span>
+                    <span className="text-gray-900 font-medium">
+                      {getCategoryLabel(publicData.category)}
+                    </span>
+                  </div>
+                )}
+                {publicData.subcategory && (
+                  <div className="flex items-start gap-3">
+                    <span className="text-gray-600 min-w-[120px]">Subcategory:</span>
+                    <span className="text-gray-900 font-medium">
+                      {getSubcategoryLabel(publicData.subcategory)}
+                    </span>
+                  </div>
+                )}
+                {publicData.listingType && (
+                  <div className="flex items-start gap-3">
+                    <span className="text-gray-600 min-w-[120px]">Type:</span>
+                    <span className="text-gray-900 font-medium">
+                      {formatListingTypeLabel(publicData.listingType)}
+                    </span>
+                  </div>
+                )}
+                {publicData.address && (
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-gray-600 mt-0.5" />
+                    <span className="text-gray-900">{publicData.address}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Booking Section */}
+            <div className="space-y-4 pt-4">
+              {isOwner ? (
+                <>
+                  {/* Owner View */}
+                  <div className="bg-primary/10 border border-primary rounded-lg p-4 mb-4">
+                    <p className="text-primary font-semibold text-center">
+                      ✓ You are the owner of this listing
+                    </p>
+                  </div>
+                  <Button variant="default" size="lg" className="w-full" asChild>
+                    <Link href={`/post-listing?id=${listingId}`}>
+                      Edit Listing
+                    </Link>
+                  </Button>
+                  <Button variant="secondary" size="lg" className="w-full" asChild>
+                    <Link href="/my-listings">
+                      View All My Listings
+                    </Link>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  {/* Visitor View - Booking Interface */}
+                  {publicData.listingType === "hourly" ? (
+                    <div className="border border-gray-200 rounded-lg p-6 space-y-6">
+                      <h3 className="text-lg font-semibold text-gray-900">Book this service</h3>
+                      
+                      {isLoadingTimeSlots ? (
+                        <div className="flex items-center justify-center py-8">
+                          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                        </div>
+                      ) : (
+                        <>
+                          {/* Calendar */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Pick a date
+                            </label>
+                            <div className="border border-gray-200 rounded-lg p-4">
+                              <Calendar
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={setSelectedDate}
+                                month={currentMonth}
+                                onMonthChange={handleMonthChange}
+                                disabled={(date) => {
+                                  const today = new Date();
+                                  today.setHours(0, 0, 0, 0);
+                                  return date < today || !isDateAvailable(date);
+                                }}
+                                className="mx-auto"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Time Selection */}
+                          {selectedDate && (
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  Start time
+                                </label>
+                                <Select value={startTime} onValueChange={setStartTime}>
+                                  <SelectTrigger className="w-full">
+                                    <div className="flex items-center gap-2">
+                                      <Clock className="w-4 h-4 text-gray-500" />
+                                      <SelectValue placeholder="10:00" />
+                                    </div>
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {getTimeOptions().map((time) => (
+                                      <SelectItem key={time} value={time}>
+                                        {time}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  End time
+                                </label>
+                                <Select value={endTime} onValueChange={setEndTime}>
+                                  <SelectTrigger className="w-full">
+                                    <div className="flex items-center gap-2">
+                                      <Clock className="w-4 h-4 text-gray-500" />
+                                      <SelectValue placeholder="11:00" />
+                                    </div>
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {getTimeOptions(true)
+                                      .filter((time) => !startTime || time > startTime)
+                                      .map((time) => (
+                                        <SelectItem key={time} value={time}>
+                                          {time}
+                                        </SelectItem>
+                                      ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Booking Breakdown - Show when all fields are selected */}
+                          {selectedDate && startTime && endTime && (
+                            <div className="border-t border-gray-200 pt-4 space-y-4">
+                              <h3 className="text-lg font-semibold text-gray-900 uppercase tracking-wide">
+                                Booking Breakdown
+                              </h3>
+
+                              {isLoadingBreakdown ? (
+                                <div className="flex items-center justify-center py-8">
+                                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                                </div>
+                              ) : bookingBreakdown ? (
+                                <>
+                                  {/* Booking Times */}
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                      <p className="text-sm text-gray-600 mb-1">Booking start</p>
+                                      <p className="font-bold text-gray-900 text-lg">{startTime}</p>
+                                      <p className="text-sm text-gray-600">
+                                        {selectedDate?.toLocaleDateString("en-US", { 
+                                          day: "numeric", 
+                                          month: "short" 
+                                        })}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-sm text-gray-600 mb-1">Booking end</p>
+                                      <p className="font-bold text-gray-900 text-lg">{endTime}</p>
+                                      <p className="text-sm text-gray-600">
+                                        {selectedDate?.toLocaleDateString("en-US", { 
+                                          day: "numeric", 
+                                          month: "short" 
+                                        })}
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  <div className="border-t border-gray-200 pt-4 space-y-3">
+                                    {/* Hourly Calculation */}
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-gray-700">
+                                        {formatPrice(price)} x {calculateBookingHours(startTime, endTime)} hours
+                                      </span>
+                                      <span className="font-semibold text-gray-900">
+                                        {formatPrice({
+                                          amount: bookingBreakdown.data.attributes.lineItems
+                                            .find((item: any) => 
+                                              item.code.includes("line-item") && 
+                                              item.includeFor?.includes("customer") &&
+                                              !item.code.includes("commission")
+                                            )?.lineTotal?.amount || 0,
+                                          currency: price.currency,
+                                        })}
+                                      </span>
+                                    </div>
+
+                                    {/* Subtotal */}
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-gray-700">Subtotal</span>
+                                      <span className="font-semibold text-gray-900">
+                                        {formatPrice({
+                                          amount: bookingBreakdown.data.attributes.lineItems
+                                            .filter((item: any) => 
+                                              item.includeFor?.includes("customer") &&
+                                              !item.code.includes("commission")
+                                            )
+                                            .reduce((sum: number, item: any) => sum + item.lineTotal.amount, 0),
+                                          currency: price.currency,
+                                        })}
+                                      </span>
+                                    </div>
+
+                                    {/* Platform Fee */}
+                                    {bookingBreakdown.data.attributes.lineItems
+                                      .filter((item: any) => 
+                                        item.code.includes("commission") && 
+                                        item.includeFor?.includes("customer")
+                                      )
+                                      .map((commissionItem: any, index: number) => (
+                                        <div key={index} className="flex items-center justify-between">
+                                          <span className="text-gray-700">LoveMy Style fee *</span>
+                                          <span className="font-semibold text-gray-900">
+                                            {formatPrice({
+                                              amount: commissionItem.lineTotal.amount,
+                                              currency: price.currency,
+                                            })}
+                                          </span>
+                                        </div>
+                                      ))}
+                                  </div>
+
+                                  {/* Total */}
+                                  <div className="border-t border-gray-200 pt-4">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-xl font-bold text-gray-900">Total price</span>
+                                      <span className="text-2xl font-bold text-gray-900">
+                                        {formatPrice(bookingBreakdown.data.attributes.payinTotal)}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {/* Fee Note */}
+                                  <p className="text-sm text-gray-600">
+                                    * The fee helps us run this platform and provide the best possible service to you!
+                                  </p>
+                                </>
+                              ) : null}
+                            </div>
+                          )}
+
+                          {/* Book Now Button - Show when breakdown is available */}
+                          {bookingBreakdown && !isLoadingBreakdown && (
+                            <>
+                              <Button 
+                                variant="default" 
+                                size="lg" 
+                                className="w-full"
+                                onClick={handleBookNow}
+                              >
+                                Book Now
+                              </Button>
+                              <span className="text-sm text-gray-600 text-center block">
+                                You won't be charged yet
+                              </span>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  ) : (
+                    /* Other listing types - Coming Soon */
+                    <div className="border border-gray-200 rounded-lg p-6 space-y-4">
+                      <div className="text-center py-8">
+                        <CalendarIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          Booking Coming Soon
+                        </h3>
+                        <p className="text-gray-600">
+                          Booking for {formatListingTypeLabel(publicData.listingType)} will be available soon.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Contact Expert Button */}
+                  <Button variant="secondary" size="lg" className="w-full">
+                    Contact Expert
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

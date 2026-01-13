@@ -1,6 +1,7 @@
 import { clientSdk } from "@/lib/sharetribe.client"
 import type { DaySchedule } from '@/components/post-listing/schedule-dialog'
 import type { PriceVariation } from '@/components/post-listing'
+import { LISTING_TYPE_CONFIG } from '@/constants/listing.constants'
 
 interface CreateDraftListingParams {
   title: string
@@ -179,6 +180,23 @@ export function buildPublicData(formData: {
 
   if (formData.bookingStartInterval && !isHourly) {
     publicData.bookingStartInterval = formData.bookingStartInterval
+  }
+
+  // Add listing type specific configuration
+  const listingTypeKey = formData.listingType as keyof typeof LISTING_TYPE_CONFIG
+  const config = LISTING_TYPE_CONFIG[listingTypeKey]
+  
+  if (config) {
+    // Only add fields if they have defined values (not undefined)
+    if (config.priceVariationsEnabled !== undefined) {
+      publicData.priceVariationsEnabled = config.priceVariationsEnabled
+    }
+    if (config.transactionProcessAlias !== undefined) {
+      publicData.transactionProcessAlias = config.transactionProcessAlias
+    }
+    if (config.unitType !== undefined) {
+      publicData.unitType = config.unitType
+    }
   }
 
   return publicData

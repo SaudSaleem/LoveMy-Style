@@ -1,0 +1,839 @@
+Transactions
+API prefix
+
+/v1/api/transactions
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "ef98e897-5b81-49a5-aca6-01d9759df075"},
+    type: "transaction",
+    attributes: {
+      createdAt: new Date("2025-03-27T12:30:02.000Z"),
+      processName: "default-booking",
+      processVersion: 3,
+      lastTransition: "transition/request",
+      lastTransitionedAt: new Date("2025-03-27T12:30:03.100Z"),
+      state: "state/pending",
+      payinTotal: {
+        amount: 6360,
+        currency: "USD"
+      },
+      payoutTotal: {
+        amount: 5724,
+        currency: "USD"
+      },
+      lineItems: [
+        {
+          code: "line-item/day",
+          quantity: 4,
+          units: 2,
+          seats: 2,
+          reversal: false,
+          unitPrice: {
+            amount: 1590,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: 6360,
+            currency: "USD"
+          },
+          includeFor: [
+            "customer",
+            "provider"
+          ]
+        },
+        {
+          code: "line-item/provider-commission",
+          percentage: -10.0,
+          reversal: false,
+          unitPrice: {
+            amount: 6360,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: -636,
+            currency: "USD"
+          },
+          includeFor: [
+            "provider"
+          ]
+        }
+      ],
+      protectedData: {
+        phoneNumber: "+1-202-555-5555"
+      },
+      metadata: {
+        refId: 1234
+      },
+      transitions: [
+        {
+          transition: "transition/request",
+          createdAt: new Date("2025-03-27T12:30:03.100Z"),
+          by: "customer"
+        }
+      ]
+    }
+  }
+}
+The transaction API resource type represents information about transactions.
+
+All /transactions/* API endpoints require an authenticated user access token.
+transaction resource format
+Attribute	Description
+createdAt	(string) The date and time when the transaction was initiated in ISO 8601 format.
+processName	(string) The (unique) name for the process this transaction uses
+processVersion	(number) The version of the transaction process
+lastTransition	(string) The name of the last transition that happened in the transaction. See Transaction process.
+lastTransitionedAt	(string, timestamp) The date and time when the last transition in the transaction occurred, in ISO 8601 format.
+state	(string) The state of the transaction, which is determined by the last transition.
+lineItems	(array) Array of line item objects, that represent the pricing breakdown of the transaction.
+lineItems.*.code	(string) The line item code. See the table below for list of possible codes.
+lineItems.*.unitPrice	(object, money) Unit price.
+lineItems.*.quantity	(number, optional) When applicable, the complete number of booked units that the line item represents. When units and seats are provided quantity always equals to units x seats. Can be non-integer or negative number.
+lineItems.*.units	(number, optional) When applicable, the number of units that the line item represents. Multiplying units with seats equals quantity. Can be non-integer or negative number.
+lineItems.*.seats	(number, optional) When applicable, the number of seats that the line item represents. Multiplying seats with units equals quantity. Must be a positive integer.
+lineItems.*.percentage	(number, optional) When applicable, the percentage value that the line item represents. Can be negative. E.g. 5.0 (5%).
+lineItems.*.lineTotal	(object, money) The line item total value. amount can be negative. The line total is always equal to either quantity x unitPrice or percentage x unitPrice / 100.
+lineItems.*.reversal	(boolean) Flag indicating whether the line item is a reversal of another line item. Reversal are added when there has been a reversal (typically a refund).
+lineItems.*.includedFor	(array) Array of strings, indicating whether the line item applies to customer, provider or both. For instance, a commission that the provider pays does not affect the total from the point of view of the customer.
+payinTotal	(object, money) The total monetary amount of the payin (i.e. the amount paid by the customer). This amount is the sum total of all line items that apply to the customer (i.e. have customer in their includedFor lists).
+payoutTotal	(object, money) The total monetary amount of the payout (i.e. the amoun paid to the provider). This amount is the sum total of all line items that apply to the provider (i.e. have provider in their includedFor lists).
+protectedData	(object) Transaction's protected data. See Extended data for details.
+metadata	(object) Transaction's metadata. See Extended data for details.
+transitions	(array) The transaction's transition history - list of transition objects, in chronological order.
+transitions.*.transition	(string) The name of the transition. See Transaction process.
+transitions.*.createdAt	(string, timestamp) The date and time when the transition occurred in ISO 8601 format.
+transitions.*.by	(string) The actor that performed the transition. One of customer, provider, operator or system.
+Use sparse attributes to reduce unnecessary data and speed up requests when querying large amounts of data. Learn more about sparse attributes.
+The following table lists all currently available codes. Depending on your transaction process, the codes that your marketplace uses is a subset of the ones listed below.
+
+A transaction can have a maximum of 100 transitions.
+Line item code	Description
+line-item/day	Line item representing the price of daily booking for given number of days.
+line-item/night	Line item representing the price of nightly booking for given number of nights.
+line-item/units	Line item representing the price of units for given quantity.
+line-item/units1	Line item representing the price of units type "1" for given quantity in a two unit transaction.
+line-item/units2	Line item representing the price of units type "2" for given quantity in a two unit transaction.
+line-item/negotiation	Line item representing negotiated change to the total price.
+line-item/provider-commission	Line item representing commission that is paid by the provider.
+line-item/customer-commission	Line item representing commission that is paid by the customer.
+line-item/provider-fixed-commission	Line item representing a fixed commission that is paid by the provider.
+line-item/customer-fixed-commission	Line item representing a fixed commission that is paid by the customer.
+line-item/<custom code>	With custom pricing the line item code can be any string with line-item/ prefix and a maximum length of 64 characters.
+transaction relationships
+Relationship	Resource type	Cardinality	Description
+marketplace	marketplace	one	The marketplace of the transaction.
+listing	listing	one	The listing that the transaction is about. Supported nested relationships: listing.images, listing.currentStock, listing.author, listing.author.profileImage.
+provider	user	one	The user who provides a service, a product, or value in some other form to the customer. If transaction involves a payment, it is received by the provider. Supported nested relationships: provider.profileImage.
+customer	user	one	The user who receives a service, a product, or value in some other form from the provider. If transaciton involves a payment, it is paid by the customer. Supported nested relationships: customer.profileImage.
+booking	booking	one	(optional) The booking created by the transaction, if any.
+stockReservation	stockReservation	one	(optional) The stock reservation created by the transaction, if any.
+reviews	review	many	(optional) The reviews of the parties in the transaction, if any. Supported nested relationships: reviews.author, reviews.author.profileImage, reviews.subject, reviews.subject.profileImage.
+messages	message	many	(optional) The messages that the parties have sent to one another as part of the transaction, if any. Note that there may be large number of messages. It is therefore recommended to use limits when including this relationship. Alternatively, use /messages/query API endpoint. Supported nested relationships: messages.sender, messages.sender.profileImage.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Show transaction
+HTTP request
+
+GET /v1/api/transactions/show
+
+Example request
+
+sdk.transactions.show({
+  id: new UUID("ef98e897-5b81-49a5-aca6-01d9759df075")
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "ef98e897-5b81-49a5-aca6-01d9759df075"},
+    type: "transaction",
+    attributes: {
+      createdAt: new Date("2025-03-27T12:30:02.000Z"),
+      processName: "default-booking",
+      processVersion: 3,
+      lastTransition: "transition/request",
+      lastTransitionedAt: new Date("2025-03-27T12:30:03.100Z"),
+      state: "state/pending",
+      payinTotal: {
+        amount: 6360,
+        currency: "USD"
+      },
+      payoutTotal: {
+        amount: 5724,
+        currency: "USD"
+      },
+      lineItems: [
+        {
+          code: "line-item/day",
+          quantity: 4,
+          unit: 2,
+          seats: 2,
+          reversal: false,
+          unitPrice: {
+            amount: 1590,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: 6360,
+            currency: "USD"
+          },
+          includeFor: [
+            "customer",
+            "provider"
+          ]
+        },
+        {
+          code: "line-item/provider-commission",
+          percentage: -10.0,
+          reversal: false,
+          unitPrice: {
+            amount: 6360,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: -636,
+            currency: "USD"
+          },
+          includeFor: [
+            "provider"
+          ]
+        }
+      ],
+      protectedData: {},
+      transitions: [
+        {
+          transition: "transition/request",
+          createdAt: new Date("2025-03-27T12:30:03.100Z"),
+          by: "customer"
+        }
+      ]
+    }
+  }
+}
+This endpoint requires that the access token belongs to a user who is a party in the given transaction.
+Query returning data about given transaction.
+
+Query parameters
+Parameter	Description
+id	The ID of the transaction.
+Query transactions
+HTTP request
+
+GET /v1/api/transactions/query
+
+Example request
+
+// Query transactions where the user is provider and the last transition is 'transition/request'
+sdk.transactions.query({
+  only: "sale",
+  lastTransitions: ["transition/request"]
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: [
+    {
+      id: UUID {uuid: "ef98e897-5b81-49a5-aca6-01d9759df075"},
+      type: "transaction",
+      attributes: {
+        createdAt: new Date("2025-03-27T12:30:02.000Z"),
+        processName: "default-booking",
+        processVersion: 3,
+        lastTransition: "transition/request",
+        lastTransitionedAt: new Date("2025-03-27T12:30:03.100Z"),
+        state: "state/pending",
+        payinTotal: {
+          amount: 6360,
+          currency: "USD"
+        },
+        payoutTotal: {
+          amount: 5724,
+          currency: "USD"
+        },
+        lineItems: [
+          {
+            code: "line-item/day",
+            quantity: 4,
+            units: 2,
+            seats: 2,
+            reversal: false,
+            unitPrice: {
+              amount: 1590,
+              currency: "USD"
+            },
+            lineTotal: {
+              amount: 6360,
+              currency: "USD"
+            },
+            includeFor: [
+              "customer",
+              "provider"
+            ]
+          },
+          {
+            code: "line-item/provider-commission",
+            percentage: -10.0,
+            reversal: false,
+            unitPrice: {
+              amount: 6360,
+              currency: "USD"
+            },
+            lineTotal: {
+              amount: -636,
+              currency: "USD"
+            },
+            includeFor: [
+              "provider"
+            ]
+          }
+        ],
+        protectedData: {},
+        transitions: [
+          {
+            transition: "transition/request",
+            createdAt: new Date("2025-03-27T12:30:03.100Z"),
+            by: "customer"
+          }
+        ]
+      }
+    },
+    {...},
+    {...}
+  ],
+  meta: {
+    totalItems: 3,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}
+This API endpoint requires an authenticated user access token.
+Endpoints that return multiple resources support and use pagination. The default page size is 100. Learn more about pagination.
+Query the transactions in which the currently authenticated user participates. Results are sorted by transaction's createdAt time in descending order by default (i.e. most recent transactions are returned first).
+
+Query parameters
+Parameter	Description
+createdAtStart	(timestamp, optional) Filter transactions by createdAt time. Only transactions created on or after the given time are returned. The timestamp must be in ISO 8601 format.
+createdAtEnd	(timestamp, optional) Filter transactions by createdAt time. Only transactions created before the given time are returned. The timestamp must be in ISO 8601 format.
+only	(string, optional) Query only sale or order transactions. One of sale or order. sale means that the authenticated user is the provider in the transaction and order means that the user is customer in the transaction.
+userId	(uuid, optional) Return only transactions where the user with the given ID is either a customer or provider. Combine with only to specify that the given user must be specifically the customer (only: sale) or the provider (only: order) in all the matching transactions, i.e. the counterparty of the authenticated user.
+listingId	(uuid, optional) Return only transactions for the given listing.
+lastTransitions	(comma separated list of strings) List of transitions to filter the results by. Only transactions which have one of the given transitions as their lastTransition are returned.
+processNames	(comma separated list of strings) List of transaction process names to filter the results by. Only transactions which have one of the given process names as their processName are returned.
+states	(comma separated list of strings, optional) List of transaction states to filter the results by. Only transactions that are in any of the given states are returned.
+hasBooking	(boolean, optional) "true" or "false" to filter transactions depending on the presence of a booking.
+hasStockReservation	(boolean, optional) "true" or "false" to filter transactions depending on the presence of a stock reservation.
+hasPayin	(boolean, optional) "true" or "false" to filter transactions depending on the presence of at least one pay-in.
+hasMessage	(boolean, optional) "true" or "false" to filter transactions depending on the presence of at least one message.
+bookingStates	(comma separated list of strings, optional) List of booking states to filter the results by. Only transactions which have a booking in any of the given states are returned.
+stockReservationStates	(comma separated list of strings, optional) List of stock reservation states to filter the results by. Only transactions which have a stock reservation in any of the given states are returned.
+bookingStart	(timestamp range, optional) START,END to filter transactions that have a booking start date greater than or equal to START and lower than END, START, to filter dates greater than or equal to START, and ,END to filter dates lower than END. The timestamps must be in ISO 8601 format.
+bookingEnd	(timestamp range, optional) START,END to filter transactions that have a booking end date greater than or equal to START and lower than END, START, to filter dates greater than or equal to START, and ,END to filter dates lower than END. The timestamps must be in ISO 8601 format.
+prot_*	Query transactions by protectedData attribute(s). See Transaction extended data filtering below.
+meta_*	Query transactions by metadata attribute(s). See Transaction extended data filtering below.
+sort	(string) Specify sort criteria. Default is createdAt See Transaction sorting below.
+Transaction extended data filtering
+Queries for protectedData and metadata attributes can be done only when extended data schema is defined for the attribute. Only top-level extended data attributes may have schema and are queriable, even though the extended data can be deeply nested. The supported schema types and query semantics are given below (use meta_ instead of prot_ for queries based on metadata):
+
+Schema type	Schema cardinality	Query syntax	Description
+enum	one	prot_ATTRIBUTE_KEY=VALUE1,[VALUE2[,...]]	Match transactions that have any of the given values as the exact value of ATTRIBUTE_KEY (i.e. OR semantics).
+enum	many	prot_ATTRIBUTE_KEY=has_all:VALUE1[,VALUE2[,...]]	Match transactions that have all given values for the given multi-enum ATTRIBUTE_KEY (i.e. AND semantics).
+enum	many	prot_ATTRIBUTE_KEY=VALUE1[,VALUE2[,...]]	Same as has_all:, we use AND semantics by default.
+enum	many	prot_ATTRIBUTE_KEY=has_any:VALUE1[,VALUE2[,...]]	Match transactions that have any of the given values for the multi-enum ATTRIBUTE_KEY (i.e. OR semantics).
+long	one	prot_ATTRIBUTE_KEY=VALUE	Match transactions that have a value of ATTRIBUTE_KEY that is exactly equal to VALUE.
+long	one	prot_ATTRIBUTE_KEY=START,END	Match transactions that have a value of ATTRIBUTE_KEY that is greater than or equal to START and less than END.
+long	one	prot_ATTRIBUTE_KEY=START,	Match transactions that have a value of ATTRIBUTE_KEY that is greater than or equal to START.
+long	one	prot_ATTRIBUTE_KEY=,END	Match transactions that have a value of ATTRIBUTE_KEY that is less than END.
+boolean	one	prot_ATTRIBUTE_KEY=VALUE	Match transactions that have a value of ATTRIBUTE_KEY that is equal to VALUE.
+Transaction sorting
+Transactions are ordered according to the specification given with sort query parameter. The default value is createdAt, i.e. transactions are ordered by createdAt time in descending order.
+
+The sort query parameter takes the form of comma-separated list of up to 3 attributes. Results are ordered first by the first one, then by the second and third, if given. Sorting can be done by the following attributes:
+
+Attribute	Description
+createdAt	Sort by transaction creation time.
+lastTransitionedAt	Sort by the time of the last transition.
+lastMessageAt	Sort by the time of the last message. Transactions that do not have any messages are returned last.
+bookingStart	Sort by the booking start time. Transactions that do not have a booking are returned last.
+bookingEnd	Sort by the booking end time. Transactions that do not have a booking are returned last.
+prot_*	Sort by a numeric protectedData top-level attribute. The attribute must have corresponding data schema defined of type long. Transactions that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+meta_*	Sort by a numeric metadata top-level attribute. The attribute must have corresponding data schema defined of type long. Transactions that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+The order is descending for each attribute, but can be reversed by prefixing the attribute with a - sign.
+
+Pagination limits for transaction queries
+When non-default sorting is used, this endpoint has a limit on the maximum number of pages that can be accessed when the total number of transactions that match the query criteria exceeds 10,000. This is indicated in the API response by the presence of paginationLimit key with an integer value in the API response's meta. The same limitation applies when using extended data filters or one of the following filters:
+
+state
+hasBooking
+hasStockReservation
+hasPayin
+hasMessage
+bookingStates
+stockReservationStates
+bookingStart
+bookingEnd
+Use an additional filter to partition the result set and avoid the limitation. For example, the timestamp filters createdAtStart and createdAtEnd are well suited for narrowing down the result set.
+
+See Pagination for details.
+
+Initiate transaction
+HTTP request
+
+POST /v1/api/transactions/initiate
+
+Example request
+
+// Example initiation assuming a process with daily booking
+// and preauthorization.
+sdk.transactions.initiate({
+  processAlias: "default-booking/release-1",
+  transition: "transition/request",
+  params: {
+    listingId: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f",
+    bookingStart: new Date("2025-04-20T00:00:00.000Z"),
+    bookingEnd: new Date("2025-04-22T00:00:00.000Z"),
+    seats: 2,
+    cardToken: "tok_mastercard"
+  }
+}, {
+  expand: true
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "ef98e897-5b81-49a5-aca6-01d9759df075"},
+    type: "transaction",
+    attributes: {
+      createdAt: new Date("2025-03-27T12:30:02.000Z"),
+      processName: "default-booking",
+      processVersion: 3,
+      lastTransition: "transition/request",
+      lastTransitionedAt: new Date("2025-03-27T12:30:03.100Z"),
+      state: "state/pending",
+      payinTotal: {
+        amount: 6360,
+        currency: "USD"
+      },
+      payoutTotal: {
+        amount: 5724,
+        currency: "USD"
+      },
+      lineItems: [
+        {
+          code: "line-item/day",
+          quantity: 4,
+          units: 2,
+          seats: 2,
+          reversal: false,
+          unitPrice: {
+            amount: 1590,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: 6360,
+            currency: "USD"
+          },
+          includeFor: [
+            "customer",
+            "provider"
+          ]
+        },
+        {
+          code: "line-item/provider-commission",
+          percentage: -10.0,
+          reversal: false,
+          unitPrice: {
+            amount: 6360,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: -636,
+            currency: "USD"
+          },
+          includeFor: [
+            "provider"
+          ]
+        }
+      ],
+      protectedData: {},
+      transitions: [
+        {
+          transition: "transition/request",
+          createdAt: new Date("2025-03-27T12:30:03.100Z"),
+          by: "customer"
+        }
+      ]
+    }
+  }
+}
+This API endpoint requires an authenticated user access token.
+Command that initiates a new transaction.
+
+Body parameters
+Parameter	Description
+processAlias	(string) The process version alias for the transaction process that should be used for the transaction. If your marketplace uses the default transaction process, the default available alias is default-booking/release-1.
+transition	(string) The name of one of your transaction process' possible initial transitions.
+params	(object) The parameters for the transition, according to your transaction process definition.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+402	transaction-payment-failed	Payment information was invalid or the payment was rejected by Stripe. Additional information can be found in the error meta.stripeMessage, meta.stripeCode and meta.stripeDeclineCode. See also Stripe errors documentation.
+409	transaction-invalid-transition	The given transition is not defined in the process or it is not one of the possible initial transitions.
+409	transaction-invalid-action-sequence	The given transition cannot be executed because the action sequence is invalid and some action precondition is not met. The problem relates to the process description as a whole rather than just the transition in question.
+409	transaction-listing-not-found	The given listing can not be found.
+400	transaction-booking-end-is-in-the-past	The given booking end time is in the past.
+400	transaction-booking-start-before-end	The booking start time must be before the booking end time.
+409	transaction-invalid-action-sequence	The given transition cannot be used to initialize a new transaction because the action sequence is invalid and some action precondition is not met.
+409	transaction-unknown-alias	The given processAlias cannot be resolved to a process name and version
+Speculatively initiate transaction
+HTTP request
+
+POST /v1/api/transactions/initiate_speculative
+
+Example request
+
+// Example speculative initiation assuming a process with daily booking
+// and preauthorization.
+sdk.transactions.initiateSpeculative({
+  transition: "transition/request",
+  params: {
+    listingId: "c6ff7190-bdf7-47a0-8a2b-e3136e74334f",
+    bookingStart: new Date("2025-04-20T00:00:00.000Z"),
+    bookingEnd: new Date("2025-04-22T00:00:00.000Z"),
+    seats: 2,
+    cardToken: "tok_mastercard"
+  }
+}, {
+  expand: true
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "ef98e897-5b81-49a5-aca6-01d9759df075"},
+    type: "transaction",
+    attributes: {
+      createdAt: new Date("2025-03-27T12:30:02.000Z"),
+      processName: "default-booking",
+      processVersion: 3,
+      lastTransition: "transition/request",
+      lastTransitionedAt: new Date("2025-03-27T12:30:03.100Z"),
+      state: "state/pending",
+      payinTotal: {
+        amount: 6360,
+        currency: "USD"
+      },
+      payoutTotal: {
+        amount: 5724,
+        currency: "USD"
+      },
+      lineItems: [
+        {
+          code: "line-item/day",
+          quantity: 4,
+          units: 2,
+          seats: 2,
+          reversal: false,
+          unitPrice: {
+            amount: 1590,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: 6360,
+            currency: "USD"
+          },
+          includeFor: [
+            "customer",
+            "provider"
+          ]
+        },
+        {
+          code: "line-item/provider-commission",
+          percentage: -10.0,
+          reversal: false,
+          unitPrice: {
+            amount: 6360,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: -636,
+            currency: "USD"
+          },
+          includeFor: [
+            "provider"
+          ]
+        }
+      ],
+      protectedData: {},
+      transitions: [
+        {
+          transition: "transition/request",
+          createdAt: new Date("2025-03-27T12:30:03.100Z"),
+          by: "customer"
+        }
+      ]
+    }
+  }
+}
+This API endpoint requires an authenticated user access token.
+This API endpoint is under development and the parameters are subject to change.
+Command that simulates initiation of transaction with given parameters. No actual transaction is created, but this command can be used to validate the parameters or to get transaction price breakdown (via lineItems), as if a real transaction were initiated.
+
+Body parameters
+The parameters for this command are exactly the same as for the /transactions/initiate command.
+
+Parameter	Description
+processAlias	(string) The process version alias for the transaction process that should be used for the transaction. If your marketplace uses the default transaction process, the default available alias is default-booking/release-1.
+transition	(string) The name of one of your transaction process' possible initial transitions.
+params	(object) The parameters for the transition, according to your transaction process definition.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+409	transaction-invalid-transition	The given transition is not defined in the process or it is not one of the possible initial transitions.
+409	transaction-invalid-action-sequence	The given transition cannot be executed because the action sequence is invalid and some action precondition is not met. The problem relates to the process description as a whole rather than just the transition in question.
+409	transaction-listing-not-found	The given listing can not be found.
+400	transaction-booking-end-is-in-the-past	The given booking end time is in the past.
+400	transaction-booking-start-before-end	The booking start time must be before the booking end time.
+Transition transaction
+HTTP request
+
+POST /v1/api/transactions/transition
+
+Example request
+
+// Example transition assuming a process with daily booking
+// and preauthorization.
+sdk.transactions.transition({
+  id: new UUID("ef98e897-5b81-49a5-aca6-01d9759df075"),
+  transition: "transition/accept",
+  params: {}
+}, {
+  expand: true
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "ef98e897-5b81-49a5-aca6-01d9759df075"},
+    type: "transaction",
+    attributes: {
+      createdAt: new Date("2025-03-27T12:30:02.000Z"),
+      processName: "default-booking",
+      processVersion: 3,
+      lastTransition: "transition/accept",
+      lastTransitionedAt: new Date("2025-03-27T13:35:03.100Z"),
+      state: "state/accepted",
+      payinTotal: {
+        amount: 6360,
+        currency: "USD"
+      },
+      payoutTotal: {
+        amount: 5724,
+        currency: "USD"
+      },
+      lineItems: [
+        {
+          code: "line-item/day",
+          quantity: 4,
+          units: 2,
+          seats: 2,
+          reversal: false,
+          unitPrice: {
+            amount: 1590,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: 6360,
+            currency: "USD"
+          },
+          includeFor: [
+            "customer",
+            "provider"
+          ]
+        },
+        {
+          code: "line-item/provider-commission",
+          percentage: -10.0,
+          reversal: false,
+          unitPrice: {
+            amount: 6360,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: -636,
+            currency: "USD"
+          },
+          includeFor: [
+            "provider"
+          ]
+        }
+      ],
+      protectedData: {},
+      transitions: [
+        {
+          transition: "transition/request",
+          createdAt: new Date("2025-03-27T12:30:03.100Z"),
+          by: "customer"
+        },
+        {
+          transition: "transition/accept",
+          createdAt: new Date("2025-03-27T13:35:03.100Z"),
+          by: "provider"
+        }
+      ]
+    }
+  }
+}
+This endpoint requires that the access token belongs to a user that is a party in the given transaction.
+Command that transitions an existing transaction to a new state via a given transition.
+
+Depending on the process definition, it may be that only one party of the transaction can perform a given transition. The authenticated user must be the authorized to perform the transition or the command will fail.
+
+A transaction can have a maximum of 100 transitions.
+Body parameters
+Parameter	Description
+id	(uuid) The ID of the transaction.
+transition	(string) The name of one of your transaction process' possible next transitions for the current transaction state.
+params	(object) The parameters for the transition, according to your transaction process definition.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+402	transaction-payment-failed	Payment information was invalid or the payment was rejected by Stripe. Additional information can be found in the error meta.stripeMessage, meta.stripeCode and meta.stripeDeclineCode. See also Stripe errors documentation.
+403	forbidden	The authenticated user is not authorized to perform the given transition.
+409	transaction-invalid-transition	The given transition is not defined in the process or it is not one of the possible next transitions for the current transaction state.
+409	transaction-invalid-action-sequence	The given transition cannot be executed because the action sequence is invalid and some action precondition is not met. The problem relates to the process description as a whole rather than just the transition in question.
+409	transaction-locked	The transaction is currently locked by another operation. Try again, but consider that it's likely that the transaction has already transitioned to a different state.
+409	transaction-provider-banned-or-deleted	The provider in the transaction is banned or deleted and the transaction cannot be transitioned.
+409	transaction-customer-banned-or-deleted	The customer in the transaction is banned or deleted and the transaction cannot be transitioned.
+Speculatively transition transaction
+HTTP request
+
+POST /v1/api/transactions/transition_speculative
+
+Example request
+
+// Example speculative transition assuming a process with daily booking
+// and preauthorization.
+sdk.transactions.transitionSpeculative({
+  id: new UUID("ef98e897-5b81-49a5-aca6-01d9759df075"),
+  transition: "transition/accept",
+  params: {}
+}, {
+  expand: true
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "ef98e897-5b81-49a5-aca6-01d9759df075"},
+    type: "transaction",
+    attributes: {
+      createdAt: new Date("2025-03-27T12:30:02.000Z"),
+      processName: "default-booking",
+      processVersion: 3,
+      lastTransition: "transition/accept",
+      lastTransitionedAt: new Date("2025-03-27T13:35:03.100Z"),
+      state: "state/accepted",
+      payinTotal: {
+        amount: 6360,
+        currency: "USD"
+      },
+      payoutTotal: {
+        amount: 5724,
+        currency: "USD"
+      },
+      lineItems: [
+        {
+          code: "line-item/day",
+          quantity: 4,
+          units: 2,
+          seats: 2,
+          reversal: false,
+          unitPrice: {
+            amount: 1590,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: 6360,
+            currency: "USD"
+          },
+          includeFor: [
+            "customer",
+            "provider"
+          ]
+        },
+        {
+          code: "line-item/provider-commission",
+          percentage: -10.0,
+          reversal: false,
+          unitPrice: {
+            amount: 6360,
+            currency: "USD"
+          },
+          lineTotal: {
+            amount: -636,
+            currency: "USD"
+          },
+          includeFor: [
+            "provider"
+          ]
+        }
+      ],
+      protectedData: {},
+      transitions: [
+        {
+          transition: "transition/request",
+          createdAt: new Date("2025-03-27T12:30:03.100Z"),
+          by: "customer"
+        },
+        {
+          transition: "transition/accept",
+          createdAt: new Date("2025-03-27T13:35:03.100Z"),
+          by: "provider"
+        }
+      ]
+    }
+  }
+}
+This endpoint requires that the access token belongs to a user that is a party in the given transaction.
+Command that simulates transitioning an existing transaction to a new state. The transition is not actually performed and the transaction state is not changed. This command can be used to validate the parameters or to get updated transaction price breakdown (via lineItems), as if a real transition were performed.
+
+Depending on the process definition, it may be that only one party of the transaction can perform a given transition. The authenticated user must be the authorized to perform the transition or the command will fail.
+
+Body parameters
+The parameters for this command are exactly the same as for the /transactions/transition command.
+
+Parameter	Description
+id	(uuid) The ID of the transaction.
+transition	(string) The name of one of your transaction process' possible next transitions for the current transaction state.
+params	(object) The parameters for the transition, according to your transaction process definition.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+403	forbidden	The authenticated user is not authorized to perform the given transition.
+409	transaction-invalid-transition	The given transition is not defined in the process or it is not one of the possible next transitions for the current transaction state.
+409	transaction-invalid-action-sequence	The given transition cannot be executed because the action sequence is invalid and some action precondition is not met. The problem relates to the process description as a whole rather than just the transition in question.
+409	transaction-locked	The transaction is currently locked by another operation. Try again, but consider that it's likely that the transaction has already transitioned to a different state.
+409	transaction-provider-banned-or-deleted	The provider in the transaction is banned or deleted and the transaction cannot be transitioned.
+409	transaction-customer-banned-or-deleted	The customer in the transaction is banned or deleted and the transaction cannot be transitioned.

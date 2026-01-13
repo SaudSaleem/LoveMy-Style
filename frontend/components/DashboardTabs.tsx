@@ -57,7 +57,7 @@ export function DashboardTabs({
 
       {/* Right side - Navigation tabs */}
       <div className="flex items-center gap-15">
-        <Link href="/listings" className={cn("text-[1.625rem] text-background font-bold leading-normal transition-colors", activeTab === "listings" ? "text-primary" : "text-white hover:text-primary/80")}>
+        <Link href="/my-listings" className={cn("text-[1.625rem] text-background font-bold leading-normal transition-colors", activeTab === "listings" ? "text-primary" : "text-white hover:text-primary/80")}>
           Your Listings
         </Link>
         <Link href="/profile-settings" className={cn("text-[1.625rem] text-background font-bold leading-normal transition-colors", activeTab === "profile" ? "text-primary" : "text-white hover:text-primary/80")}>
