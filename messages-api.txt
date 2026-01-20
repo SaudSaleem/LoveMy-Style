@@ -1,0 +1,104 @@
+Messages
+API prefix
+
+/v1/api/messages
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "efe37293-5e58-4f8d-8507-64616e34d22e"},
+    type: "message",
+    attributes: {
+      content: "Hello,\n\nDoes the bike have winter tyres? Snow is back.",
+      createdAt: new Date("2025-03-28T09:12:58.866Z")
+    }
+  }
+}
+The message resource type represents transaction messages that are sent between users as part of a conversation about transaction. Messages are always linked to a transaction. However, unlike bookings and reviews, messages are sent via an explicit API command and have no effect on transaction state or transitions.
+
+message resource format
+Attribute	Description
+content	(string) The message content.
+createdAt	(string, timestamp) The date and time the message was sent in ISO 8601 format.
+message relationships
+Relationship	Resource type	Cardinality	Description
+sender	user	one	The user that sent the message. Supported nested relationships: sender.profileImage.
+transaction	transaction	one	The transaction that the message refers to.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Query messages
+HTTP request
+
+GET /v1/api/messages/query
+
+Example request
+
+sdk.messages.query({
+  transactionId: new UUID("ef98e897-5b81-49a5-aca6-01d9759df075")
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: [
+    {
+      id: UUID {uuid: "1ce7eeb5-f60b-4119-bf37-d5a6f04e1dd3"},
+      type: "message",
+      attributes: {
+        content: "Sure! I haven't changed them yet.",
+        createdAt: new Date("2025-03-28T10:04:01.324Z")
+      }
+    },
+    {
+      id: UUID {uuid: "efe37293-5e58-4f8d-8507-64616e34d22e"},
+      type: "message",
+      attributes: {
+        content: "Hello,\n\nDoes the bike have winter tyres? Snow is back.",
+        createdAt: new Date("2025-03-28T09:12:58.866Z")
+      }
+    }
+  ],
+  meta: {
+    totalItems: 2,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}
+Query that returns all messages in a given transaction. The results are sorted by message's createdAt time in descending order (i.e. newest messages are returned first).
+
+This endpoint requires an access token that belongs to a user that is a party in the given transaction.
+Endpoints that return multiple resources support and use pagination. The default page size is 100. Learn more about pagination.
+Query parameters
+Parameter	Description
+transactionId	(uuid) The ID of the transaction.
+Send message
+HTTP request
+
+POST /v1/api/messages/send
+
+Example request
+
+sdk.messages.send({
+  transactionId: new UUID("ef98e897-5b81-49a5-aca6-01d9759df075"),
+  content: "Hello,\n\nDoes the bike have winter tyres? Snow is back."
+}, {
+  expand: true
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "efe37293-5e58-4f8d-8507-64616e34d22e"},
+    type: "message",
+    attributes: {
+      content: "Hello,\n\nDoes the bike have winter tyres? Snow is back.",
+      createdAt: new Date("2025-03-28T09:12:58.866Z")
+    }
+  }
+}

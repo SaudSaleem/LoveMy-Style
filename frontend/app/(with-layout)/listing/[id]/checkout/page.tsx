@@ -309,6 +309,25 @@ function CheckoutContent({
         console.error("API error:", errorData);
         throw new Error(errorData.error || "Failed to confirm payment");
       }
+
+      if (additionalInfo.trim()) {
+        const messageResponse = await fetch("/api/messages-send", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            transactionId,
+            content: additionalInfo.trim(),
+          }),
+        });
+
+        if (!messageResponse.ok) {
+          const errorData = await messageResponse.json();
+          console.error("Message API error:", errorData);
+          throw new Error(errorData.error || "Failed to send message");
+        }
+      }
     } catch (err: any) {
       console.error("Error confirming payment:", err);
       alert(err?.message || "Failed to confirm payment. Please try again.");
