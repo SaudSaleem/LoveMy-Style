@@ -1,0 +1,125 @@
+Process transitions
+API prefix
+
+/v1/api/process_transitions
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "e55389df-f0e8-494d-93aa-05d2bbb975d3"},
+    type: "processTransition",
+    attributes: {
+      name: "transition/request",
+      actor: [
+        "customer"
+      ],
+      actions: [
+        "tegel.action/create-booking",
+        "tegel.action/calculate-tx-nightly-total-price",
+        "tegel.action/calculate-tx-provider-commission",
+        "tegel.action/stripe-create-charge"
+      ],
+      params: {
+        req: {
+          listingId: "uuid",
+          bookingStart: "timestamp",
+          bookingEnd: "timestamp",
+          cardToken: "string"
+        },
+        opt: null
+      }
+    }
+  }
+}
+The process_transition API resource type represents information about available transitions in a transaction process.
+
+All /process_transition/* API endpoints require an authenticated user access token.
+processTransition resource format
+Attribute	Description
+name	(string) The uniquely identifying name of the transition
+actor	(array) Array of actor roles that are allowed to take initiate the transition. Available values are customer, provider, operator and system.
+actions	(array) Array of actions that are executed when the transition is executed. This data is purely for informational purpose at this point. Action names are subject to change. See Transaction process.
+params.req	(object) Mandatory requested parameters for the transition. Keys are parameter names and values are parameter types. Type can be one of: uuid, string, integer, timestamp, boolean, object, money, ["lineItem"]. For more information about the ["lineItem"] parameter type, see Custom pricing.
+params.opt	(object) Same as params.req but these parameters are optional.
+Query transitions
+HTTP request
+
+GET /v1/api/process_transitions/query
+
+Example request
+
+sdk.processTransitions.query({
+  transactionId: new UUID("ef98e897-5b81-49a5-aca6-01d9759df075")
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+    data: [
+      {
+        id: UUID {uuid: "83cc91f0-8135-4670-84a9-038149e34a0c"},
+        type: "processTransition",
+        attributes: {
+          name: "transition/accept",
+          actor: [
+            "provider"
+          ],
+          actions: [
+            "tegel.action/accept-booking",
+            "tegel.action/stripe-capture-charge"
+          ],
+          params: {
+            req: null,
+            opt: null
+          }
+        }
+      },
+      {
+        id: UUID {uuid: "933bb276-3c69-4c04-8e52-e7692dd5f5f4"},
+        type: "processTransition",
+        attributes: {
+          name: "transition/expire",
+          actor: [
+            "system"
+          ],
+          actions: [
+            "tegel.action/decline-booking",
+            "tegel.action/calculate-full-refund",
+            "tegel.action/stripe-refund-charge"
+          ],
+          params: {
+            req: null,
+            opt: null
+          }
+        }
+      },
+      {
+        id: UUID {uuid: "69fe4f4d-a92b-4f98-b816-e172894eb09f"},
+        type: "processTransition",
+        attributes: {
+          name: "transition/decline",
+          actor: [
+            "provider"
+          ],
+          actions: [
+            "tegel.action/decline-booking",
+            "tegel.action/calculate-full-refund",
+            "tegel.action/stripe-refund-charge"
+          ],
+          params: {
+            req: null,
+            opt: null
+          }
+        }
+      }
+    ],
+    meta: {
+      totalItems: 3,
+      totalPages: 1,
+      page: 1,
+      perPage: 100
+    }
+  }

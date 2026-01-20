@@ -1,9 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Combobox } from "@/components/ui/combobox"
 import { Button } from "@/components/ui/button"
 import { clientSdk } from "@/lib/sharetribe.client"
 import { toast } from "sonner"
@@ -11,6 +8,7 @@ import { loadStripe } from "@stripe/stripe-js"
 import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js"
 import countries from "i18n-iso-countries"
 import en from "i18n-iso-countries/langs/en.json"
+import { BillingDetailsFields, PaymentCardFields } from "@/components/payments/payment-fields"
 
 countries.registerLocale(en)
 
@@ -334,129 +332,31 @@ function PaymentMethodsForm() {
       </div>
 
       <form onSubmit={handleSaveDetails} className="flex flex-col gap-8">
-        {/* Payment Card Details */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-[1.5rem] font-bold text-[#111827]">Payment card details</h2>
+        <PaymentCardFields
+          title="Payment card details"
+          variant="account"
+          cardElementOptions={CARD_ELEMENT_OPTIONS}
+          authText="I authorise LoveMy Style to send instructions to the financial institution that issued my card to take payments from my card account in accordance with the terms of my agreement with you."
+        />
 
-          {/* Stripe Card Element - Replaces manual card inputs */}
-          <div className="border border-input rounded-md p-4 bg-background shadow-xs focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]">
-            <CardElement options={CARD_ELEMENT_OPTIONS} />
-          </div>
-
-          {/* Authorization Text */}
-          <p className="text-[1rem] text-[#6B7280] leading-normal">
-            I authorise LoveMy Style to send instructions to the financial institution that issued
-            my card to take payments from my card account in accordance with the terms of my
-            agreement with you.
-          </p>
-        </div>
-
-        {/* Billing Details */}
-        <div className="flex flex-col gap-6">
-          <h2 className="text-[1.5rem] font-bold text-[#111827]">Billing details</h2>
-
-          {/* Card holder's name */}
-          <Field>
-            <FieldLabel className="text-[1.125rem] font-medium text-[#374151]">
-              Card holder's name
-            </FieldLabel>
-            <Input
-              type="text"
-              placeholder="saud salee"
-              value={cardholderName}
-              onChange={(e) => setCardholderName(e.target.value)}
-              className="h-15 text-[1.25rem] placeholder:text-[#9CA3AF]"
-            />
-          </Field>
-
-          {/* Street address and Apt # */}
-          <div className="grid grid-cols-2 gap-6">
-            <Field>
-              <FieldLabel className="text-[1.125rem] font-medium text-[#374151]">
-                Street address
-              </FieldLabel>
-              <Input
-                type="text"
-                placeholder="123 Example Street"
-                value={streetAddress}
-                onChange={(e) => setStreetAddress(e.target.value)}
-                className="h-15 text-[1.25rem] placeholder:text-[#9CA3AF]"
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel className="text-[1.125rem] font-medium text-[#374151]">
-                Apt # • optional
-              </FieldLabel>
-              <Input
-                type="text"
-                placeholder="A 42"
-                value={aptNumber}
-                onChange={(e) => setAptNumber(e.target.value)}
-                className="h-15 text-[1.25rem] placeholder:text-[#9CA3AF]"
-              />
-            </Field>
-          </div>
-
-          {/* Postal code and City */}
-          <div className="grid grid-cols-2 gap-6">
-            <Field>
-              <FieldLabel className="text-[1.125rem] font-medium text-[#374151]">
-                Postal code
-              </FieldLabel>
-              <Input
-                type="text"
-                placeholder="00100"
-                value={postalCode}
-                onChange={(e) => setPostalCode(e.target.value)}
-                className="h-15 text-[1.25rem] placeholder:text-[#9CA3AF]"
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel className="text-[1.125rem] font-medium text-[#374151]">
-                City
-              </FieldLabel>
-              <Input
-                type="text"
-                placeholder="Helsinki"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="h-15 text-[1.25rem] placeholder:text-[#9CA3AF]"
-              />
-            </Field>
-          </div>
-
-          {/* State and Country */}
-          <div className="grid grid-cols-2 gap-6">
-            <Field>
-              <FieldLabel className="text-[1.125rem] font-medium text-[#374151]">
-                State • optional
-              </FieldLabel>
-              <Input
-                type="text"
-                placeholder="Enter your state"
-                value={state}
-                onChange={(e) => setState(e.target.value)}
-                className="h-15 text-[1.25rem] placeholder:text-[#9CA3AF]"
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel className="text-[1.125rem] font-medium text-[#374151]">
-                Country
-              </FieldLabel>
-              <Combobox
-                value={country}
-                onValueChange={setCountry}
-                options={COUNTRIES}
-                placeholder="Select a country..."
-                searchPlaceholder="Search countries..."
-                emptyMessage="No country found."
-              />
-            </Field>
-          </div>
-        </div>
+        <BillingDetailsFields
+          variant="account"
+          cardholderName={cardholderName}
+          streetAddress={streetAddress}
+          aptNumber={aptNumber}
+          postalCode={postalCode}
+          city={city}
+          state={state}
+          country={country}
+          onCardholderNameChange={setCardholderName}
+          onStreetAddressChange={setStreetAddress}
+          onAptNumberChange={setAptNumber}
+          onPostalCodeChange={setPostalCode}
+          onCityChange={setCity}
+          onStateChange={setState}
+          onCountryChange={setCountry}
+          countryOptions={COUNTRIES}
+        />
 
         {/* Buttons */}
         <div className="flex items-center gap-4">

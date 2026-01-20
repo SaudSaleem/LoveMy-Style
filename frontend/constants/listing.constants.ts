@@ -9,6 +9,10 @@
 // PRICING CONFIGURATION
 // =============================================================================
 
+export const CURRENCY = "GBP";
+export const CURRENCY_SYMBOL = "£";
+export const COMMISSION_PERCENTAGE = 20;
+
 export const PRICING_CONFIG = {
   MIN_PRICE: 0,
   MAX_PRICE: 5000,

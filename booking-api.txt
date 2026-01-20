@@ -1,0 +1,86 @@
+Bookings
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "5a3e765a-06ea-4ca6-ba7f-f394ad2888a1"},
+    type: "booking",
+    attributes: {
+      seats: 3,
+      start: new Date("2025-04-20T00:00:00.000Z"),
+      end: new Date("2025-04-22T00:00:00.000Z"),
+      displayStart: new Date("2025-04-20T18:00:00.000Z"),
+      displayEnd: new Date("2025-04-22T10:00:00.000Z"),
+      state: "accepted"
+    }
+  }
+}
+The booking resource type represents information about a booking.
+
+booking resource format
+Attribute	Description
+seats	(number) Integer number of booked seats.
+start	(string, timestamp) The date and time the booking starts. This time is used to determine what interval is matched against the listing's availability and is reserved with the booking.
+end	(string, timestamp) The date and time the booking ends. The range is exclusive on the end side, i.e. the end is not reserved. This time is used to determine what interval is matched against the listing's availability and is reserved with the booking.
+displayStart	(string, timestamp) The booking start display time. The display time is an arbitrary timestamp and can be different from the start time.
+displayEnd	(string, timestamp) The booking end display time. The display time is an arbitrary timestamp and can be different from the end time.
+state	(string) The state of the booking. See booking states.
+Use sparse attributes to reduce unnecessary data and speed up requests when querying large amounts of data. Learn more about sparse attributes.
+Note that if your transaction process uses daily or nightly bookings, only the date component of the timestamp is relevant. In that case the time component of start and end timestamps is normalized to 00:00:00.000Z time but you have to interpret the timestamp in UTC time zone in order to get the correct date.
+
+The booking displayStart and displayEnd times can optionally be set when a booking is created via a transaction. If omitted, the displayStart and displayEnd will have the same values as start and end respectively. If set, displayStart and displayEnd are stored and returned unmodified by the API (i.e. no normalization is performed for them for day- and night-based bookings, unlike the start and end times).
+
+booking states
+State	Reserves time slot	Description
+pending	yes	A new booking that has been requested.
+proposed	no	A new booking that has been proposed.
+accepted	yes	A booking that has been accepted.
+declined	no	A booking that has been declined before it was accepted.
+cancelled	no	A booking that has been cancelled after it was accepted.
+For more information about bookings, booking states and availability management, see Listing availability management.
+
+booking relationships
+Relationship	Resource type	Cardinality	Description
+transaction	transaction	one	The transaction corresponding to a given booking. Supported nested relationships: transaction.customer, transaction.customer.profileImage, transaction.provider, transaction.provider.profileImage and transaction.listing.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Query bookings
+HTTP request
+
+GET /v1/api/bookings/query
+
+Example request
+
+sdk.bookings.query({
+  listingId: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f"),
+  start: new Date("2025-11-27T00:00:00.000Z"),
+  end: new Date("2025-12-30T00:00:00.000Z")
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: [
+    {
+      id: UUID {uuid: "5a3e765a-06ea-4ca6-ba7f-f394ad2888a1"},
+      type: "booking",
+      attributes: {
+        seats: 3,
+        start: new Date("2025-04-20T00:00:00.000Z"),
+        end: new Date("2025-04-22T00:00:00.000Z"),
+        displayStart: new Date("2025-04-20T18:00:00.000Z"),
+        displayEnd: new Date("2025-04-22T10:00:00.000Z"),
+        state: "accepted"
+      }
+    },
+    {...},
+    {...}
+  ],
+  meta: {
+    totalItems: 5,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}

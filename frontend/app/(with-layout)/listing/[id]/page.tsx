@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { clientSdk } from "@/lib/sharetribe.client";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,6 +22,7 @@ import {
   formatListingTypeLabel,
   getPriceSuffix,
 } from "@/constants";
+import { hourlyLineItems } from "@/lib/utils";
 
 // Import UUID type
 type UUID = { uuid: string };
@@ -40,6 +41,7 @@ interface TimeSlot {
 
 export default function ListingDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const listingId = params.id as string;
   const [listing, setListing] = React.useState<any>(null);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -170,42 +172,28 @@ export default function ListingDetailPage() {
         const bookingEnd = new Date(selectedDate);
         bookingEnd.setHours(endHours, endMinutes, 0, 0);
 
-        
-      // Change the URL to your local Express server
-      //   const responses = await fetch("http://localhost:4000/test-booking", {
-      //     method: "POST",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //     },
-      //     // IMPORTANT: This allows cookies to travel to the backend
-      //     credentials: "include", 
-      //     body: JSON.stringify({
-      //       listingId: listingId, // Ensure this is just the string UUID
-      //       bookingStart: bookingStart.toISOString(),
-      //       bookingEnd: bookingEnd.toISOString(),
-      //       transition: 'transition/request-payment',
-      //       processAlias:  "default-booking/release-1",
-      //     }),
-      //   });
-
-      //   if (!responses.ok) {
-      //     const errorData = await responses.json();
-      //     console.error('API error:', errorData);
-      //     throw new Error(errorData.details?.errors[0]?.title || "Failed to fetch");
-      //   }
-
-      // const datas = await responses.json();
-      // console.log("Success from Express!", datas);
+      
         // Call secure API endpoint that will use trusted context
+        const hourlyRate = (listing?.data?.attributes?.price?.amount ?? 0) / 100;
+        const hours = calculateBookingHours(startTime, endTime);
+        const lineItems = hourlyLineItems({
+          hourlyRate,
+          hours,
+          currency: listing?.data?.attributes?.price?.currency,
+        });
+
         const response = await fetch("/api/booking-breakdown", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            listingId: listingId,
-            bookingStart: bookingStart.toISOString(),
-            bookingEnd: bookingEnd.toISOString(),
+            params:{
+              listingId: listingId,
+              bookingStart: bookingStart.toISOString(),
+              bookingEnd: bookingEnd.toISOString(),
+              lineItems
+            },
             transition: 'transition/request-payment',
             processAlias: listing.data.attributes.publicData.transactionProcessAlias || "default-booking/release-1",
           }),
@@ -245,6 +233,14 @@ export default function ListingDetailPage() {
       const bookingEnd = new Date(selectedDate);
       bookingEnd.setHours(endHours, endMinutes, 0, 0);
 
+      const hourlyRate = (listing?.data?.attributes?.price?.amount ?? 0) / 100;
+      const hours = calculateBookingHours(startTime, endTime);
+      const lineItems = hourlyLineItems({
+        hourlyRate,
+        hours,
+        currency: listing?.data?.attributes?.price?.currency,
+      });
+
       console.log('Calling initiate-booking API...');
 
       // Call secure API endpoint that will use trusted context
@@ -254,11 +250,14 @@ export default function ListingDetailPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          listingId: listingId,
-          bookingStart: bookingStart.toISOString(),
-          bookingEnd: bookingEnd.toISOString(),
-          processAlias: listing.data.attributes.publicData.transactionProcessAlias || "default-booking/release-1",
+          params:{
+            listingId: listingId,
+            bookingStart: bookingStart.toISOString(),
+            bookingEnd: bookingEnd.toISOString(),
+            lineItems
+          },
           transition: 'transition/request-payment',
+          processAlias: listing.data.attributes.publicData.transactionProcessAlias || "default-booking/release-1",
         }),
       });
 
@@ -272,6 +271,18 @@ export default function ListingDetailPage() {
 
       // TODO: Handle successful booking (redirect to confirmation page, etc.)
       console.log("Booking successful:", data);
+      const transactionId =
+        data?.data?.id?.uuid ||
+        data?.id?.uuid ||
+        data?.data?.id ||
+        data?.id;
+      if (transactionId) {
+        router.push(
+          `/listing/${listingId}/checkout?transactionId=${encodeURIComponent(
+            transactionId
+          )}`
+        );
+      }
     } catch (err: any) {
       console.error("Error initiating booking:", err);
       alert("Failed to complete booking. Please try again.");
@@ -289,6 +300,31 @@ export default function ListingDetailPage() {
     return (endTotalMinutes - startTotalMinutes) / 60;
   };
 
+  const getLineItemTotals = (lineItems: any[]) => {
+    const customerSubtotal = lineItems
+      .filter(
+        (item: any) =>
+          item.includeFor?.includes("customer") &&
+          !item.code?.includes("commission")
+      )
+      .reduce((sum: number, item: any) => sum + (item.lineTotal?.amount || 0), 0);
+
+    const customerFee = lineItems
+      .filter(
+        (item: any) =>
+          item.code?.includes("commission") &&
+          item.includeFor?.includes("customer")
+      )
+      .reduce((sum: number, item: any) => sum + (item.lineTotal?.amount || 0), 0);
+
+    const hourItem = lineItems.find(
+      (item: any) => item.code === "line-item/hour"
+    );
+    console.log("customerSubtotal:", customerSubtotal);
+    console.log("customerFee:", customerFee);
+    return { customerSubtotal, customerFee, hourItem };
+  };
+
   // Helper function to format date and time for display
   const formatBookingDateTime = (date: Date | undefined, time: string): string => {
     if (!date) return "";
@@ -300,32 +336,35 @@ export default function ListingDetailPage() {
     return `${dayName} ${time}\n${day} ${month}`;
   };
 
-  // Helper function to get available dates from timeslots
-  const getAvailableDates = React.useMemo(() => {
+  const toLocalDateKey = (date: Date) => {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, "0");
+    const day = `${date.getDate()}`.padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  // Helper function to get available dates from timeslots (local date)
+  const availableDateKeys = React.useMemo(() => {
     const dates = new Set<string>();
     timeSlots.forEach((slot) => {
       const startDate = new Date(slot.attributes.start);
-      const dateString = startDate.toISOString().split("T")[0];
-      dates.add(dateString);
+      dates.add(toLocalDateKey(startDate));
     });
-    return Array.from(dates).map((dateStr) => new Date(dateStr));
+    return dates;
   }, [timeSlots]);
 
   // Helper function to check if a date is available
   const isDateAvailable = (date: Date) => {
-    const dateString = date.toISOString().split("T")[0];
-    return getAvailableDates.some(
-      (availableDate) => availableDate.toISOString().split("T")[0] === dateString
-    );
+    return availableDateKeys.has(toLocalDateKey(date));
   };
 
   // Get available time slots for selected date
   const getAvailableTimesForDate = React.useMemo(() => {
     if (!selectedDate) return [];
     
-    const selectedDateString = selectedDate.toISOString().split("T")[0];
+    const selectedDateString = toLocalDateKey(selectedDate);
     const slotsForDate = timeSlots.filter((slot) => {
-      const slotDateString = new Date(slot.attributes.start).toISOString().split("T")[0];
+      const slotDateString = toLocalDateKey(new Date(slot.attributes.start));
       return slotDateString === selectedDateString;
     });
 
@@ -343,6 +382,11 @@ export default function ListingDetailPage() {
       
       // Generate hourly intervals
       let current = new Date(start);
+      current.setSeconds(0, 0);
+      const minuteRemainder = current.getMinutes() % 5;
+      if (minuteRemainder !== 0) {
+        current.setMinutes(current.getMinutes() + (5 - minuteRemainder));
+      }
       while (current < end) {
         const hours = current.getHours().toString().padStart(2, "0");
         const minutes = current.getMinutes().toString().padStart(2, "0");
@@ -577,7 +621,7 @@ export default function ListingDetailPage() {
                                   <SelectTrigger className="w-full">
                                     <div className="flex items-center gap-2">
                                       <Clock className="w-4 h-4 text-gray-500" />
-                                      <SelectValue placeholder="10:00" />
+                                      <SelectValue placeholder="00:00" />
                                     </div>
                                   </SelectTrigger>
                                   <SelectContent>
@@ -598,7 +642,7 @@ export default function ListingDetailPage() {
                                   <SelectTrigger className="w-full">
                                     <div className="flex items-center gap-2">
                                       <Clock className="w-4 h-4 text-gray-500" />
-                                      <SelectValue placeholder="11:00" />
+                                      <SelectValue placeholder="00:00" />
                                     </div>
                                   </SelectTrigger>
                                   <SelectContent>
@@ -653,6 +697,15 @@ export default function ListingDetailPage() {
                                   </div>
 
                                   <div className="border-t border-gray-200 pt-4 space-y-3">
+                                    {(() => {
+                                      const lineItems =
+                                        bookingBreakdown?.data?.attributes
+                                          ?.lineItems || [];
+                                      const { customerSubtotal, customerFee, hourItem } =
+                                        getLineItemTotals(lineItems);
+
+                                      return (
+                                        <>
                                     {/* Hourly Calculation */}
                                     <div className="flex items-center justify-between">
                                       <span className="text-gray-700">
@@ -660,12 +713,7 @@ export default function ListingDetailPage() {
                                       </span>
                                       <span className="font-semibold text-gray-900">
                                         {formatPrice({
-                                          amount: bookingBreakdown.data.attributes.lineItems
-                                            .find((item: any) => 
-                                              item.code.includes("line-item") && 
-                                              item.includeFor?.includes("customer") &&
-                                              !item.code.includes("commission")
-                                            )?.lineTotal?.amount || 0,
+                                          amount: hourItem?.lineTotal?.amount || 0,
                                           currency: price.currency,
                                         })}
                                       </span>
@@ -676,34 +724,27 @@ export default function ListingDetailPage() {
                                       <span className="text-gray-700">Subtotal</span>
                                       <span className="font-semibold text-gray-900">
                                         {formatPrice({
-                                          amount: bookingBreakdown.data.attributes.lineItems
-                                            .filter((item: any) => 
-                                              item.includeFor?.includes("customer") &&
-                                              !item.code.includes("commission")
-                                            )
-                                            .reduce((sum: number, item: any) => sum + item.lineTotal.amount, 0),
+                                          amount: customerSubtotal,
                                           currency: price.currency,
                                         })}
                                       </span>
                                     </div>
 
                                     {/* Platform Fee */}
-                                    {bookingBreakdown.data.attributes.lineItems
-                                      .filter((item: any) => 
-                                        item.code.includes("commission") && 
-                                        item.includeFor?.includes("customer")
-                                      )
-                                      .map((commissionItem: any, index: number) => (
-                                        <div key={index} className="flex items-center justify-between">
-                                          <span className="text-gray-700">LoveMy Style fee *</span>
-                                          <span className="font-semibold text-gray-900">
-                                            {formatPrice({
-                                              amount: commissionItem.lineTotal.amount,
-                                              currency: price.currency,
-                                            })}
-                                          </span>
-                                        </div>
-                                      ))}
+                                    {customerFee !== 0 && (
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-gray-700">LoveMy Style fee *</span>
+                                        <span className="font-semibold text-gray-900">
+                                          {formatPrice({
+                                            amount: customerFee,
+                                            currency: price.currency,
+                                          })}
+                                        </span>
+                                      </div>
+                                    )}
+                                        </>
+                                      );
+                                    })()}
                                   </div>
 
                                   {/* Total */}
