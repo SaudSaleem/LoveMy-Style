@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
 import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import countries from "i18n-iso-countries";
@@ -105,6 +105,7 @@ function CheckoutContent({
   bookingEnd: Date | null;
   bookingSeats: number | null;
 }) {
+  const router = useRouter();
   const stripe = useStripe();
   const elements = useElements();
 
@@ -327,6 +328,10 @@ function CheckoutContent({
           console.error("Message API error:", errorData);
           throw new Error(errorData.error || "Failed to send message");
         }
+      }
+
+      if (transactionId) {
+        router.push(`/order/${transactionId}`);
       }
     } catch (err: any) {
       console.error("Error confirming payment:", err);

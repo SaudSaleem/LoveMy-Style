@@ -16,6 +16,7 @@ interface UserData {
   abbreviatedName: string;
   email: string;
   profileImageUrl?: string;
+  userType?: string;
 }
 
 export function AuthHeader() {
@@ -59,6 +60,7 @@ export function AuthHeader() {
           abbreviatedName: profile.abbreviatedName || "",
           email: attributes.email || "",
           profileImageUrl,
+          userType: (profile.publicData?.userType || profile.publicData?.category || "").toString(),
         });
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -193,7 +195,7 @@ export function AuthHeader() {
 
           {/* Inbox */}
           <Link
-            href="/inbox"
+            href={userData?.userType === "expert" ? "/inbox/sales" : "/inbox/orders"}
             className="relative p-2 hover:bg-background/10 rounded-full transition"
             aria-label="Inbox"
           >

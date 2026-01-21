@@ -19,7 +19,18 @@ export async function GET(request: Request) {
     const sdkTrusted = await getTrustedSdk(cookieStore);
     const sdkResponse = await sdkTrusted.transactions.show({
       id: transactionId as any,
-      include: ["listing", "listing.images", "provider", "provider.profileImage", "booking"],
+      include: [
+        "listing",
+        "listing.images",
+        "provider",
+        "provider.profileImage",
+        "booking",
+        "messages",
+        "messages.sender",
+        "messages.sender.profileImage",
+        "customer",
+        "customer.profileImage",
+      ],
     });
 
     return NextResponse.json(sdkResponse.data);

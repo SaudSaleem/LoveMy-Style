@@ -800,10 +800,6 @@ export default function ListingDetailPage() {
                     </div>
                   )}
 
-                  {/* Contact Expert Button */}
-                  <Button variant="secondary" size="lg" className="w-full">
-                    Contact Expert
-                  </Button>
                 </>
               )}
             </div>
