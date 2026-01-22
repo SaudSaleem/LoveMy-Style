@@ -8,6 +8,15 @@ import { clientSdk } from "@/lib/sharetribe.client";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -44,10 +53,16 @@ function SearchContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get("q") || "";
+  const currentPage = Math.max(
+    1,
+    Number.parseInt(searchParams.get("page") || "1", 10) || 1
+  );
+  const PER_PAGE = 50;
 
   const [listings, setListings] = React.useState<Listing[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [totalResults, setTotalResults] = React.useState(0);
+  const [totalPages, setTotalPages] = React.useState(1);
 
   // Filter states
   const [selectedCategories, setSelectedCategories] = React.useState<string[]>([]);
@@ -62,6 +77,44 @@ function SearchContent() {
   const [priceOpen, setPriceOpen] = React.useState(true);
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
+  const updatePageParam = React.useCallback(
+    (page: number) => {
+      const nextParams = new URLSearchParams(searchParams.toString());
+      if (page <= 1) {
+        nextParams.delete("page");
+      } else {
+        nextParams.set("page", String(page));
+      }
+      const queryString = nextParams.toString();
+      router.replace(queryString ? `/search?${queryString}` : "/search");
+    },
+    [searchParams, router]
+  );
+
+  const paginationPages = React.useMemo(() => {
+    const pages = new Set<number>([
+      1,
+      totalPages,
+      currentPage,
+      currentPage - 1,
+      currentPage + 1,
+    ]);
+    return Array.from(pages)
+      .filter((page) => page >= 1 && page <= totalPages)
+      .sort((a, b) => a - b);
+  }, [currentPage, totalPages]);
+
+  const getPageHref = (page: number) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    if (page <= 1) {
+      nextParams.delete("page");
+    } else {
+      nextParams.set("page", String(page));
+    }
+    const queryString = nextParams.toString();
+    return queryString ? `/search?${queryString}` : "/search";
+  };
+
   // Fetch listings
   React.useEffect(() => {
     const fetchListings = async () => {
@@ -69,7 +122,8 @@ function SearchContent() {
       try {
         const params: any = {
           include: ["author", "images"],
-          perPage: 100,
+          perPage: PER_PAGE,
+          page: currentPage,
         };
 
         // Add search query
@@ -170,6 +224,7 @@ function SearchContent() {
 
         setListings(formattedListings);
         setTotalResults(response.data.meta?.totalItems || formattedListings.length);
+        setTotalPages(response.data.meta?.totalPages || 1);
       } catch (error) {
         console.error("Error fetching listings:", error);
       } finally {
@@ -178,7 +233,15 @@ function SearchContent() {
     };
 
     fetchListings();
-  }, [query, selectedCategories, selectedSubcategories, priceMin, priceMax, sortBy]);
+  }, [
+    query,
+    selectedCategories,
+    selectedSubcategories,
+    priceMin,
+    priceMax,
+    sortBy,
+    currentPage,
+  ]);
 
   const handleCategoryToggle = (category: string) => {
     setSelectedCategories((prev) =>
@@ -207,6 +270,11 @@ function SearchContent() {
     setPriceMin(String(PRICING_CONFIG.DEFAULT_MIN));
     setPriceMax(String(PRICING_CONFIG.DEFAULT_MAX));
     setSortBy(SORT_OPTIONS[0].value);
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete("q");
+    nextParams.delete("page");
+    const queryString = nextParams.toString();
+    router.replace(queryString ? `/search?${queryString}` : "/search");
   };
 
   return (
@@ -415,7 +483,7 @@ function SearchContent() {
             )}
 
             {/* Dates Filter */}
-            <div className="border-b border-gray-200 pb-6">
+            {/* <div className="border-b border-gray-200 pb-6">
               <button
                 onClick={() => setDatesOpen(!datesOpen)}
                 className="flex items-center justify-between w-full text-left font-semibold text-lg mb-4"
@@ -432,7 +500,7 @@ function SearchContent() {
                   Date filtering coming soon
                 </div>
               )}
-            </div>
+            </div> */}
 
             {/* Price Filter */}
             <div className="border-b border-gray-200 pb-6">
@@ -546,42 +614,94 @@ function SearchContent() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {listings.map((listing) => (
-                <Link
-                  key={listing.id}
-                  href={`/listing/${listing.id}`}
-                  className="group bg-white rounded-lg overflow-hidden hover:shadow-lg transition-shadow border border-gray-200"
-                >
-                  {/* Image */}
-                  <div className="aspect-square bg-gray-100 relative overflow-hidden">
-                    {listing.imageUrl ? (
-                      <Image
-                        src={listing.imageUrl}
-                        alt={listing.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <Search className="w-12 h-12" />
-                      </div>
-                    )}
-                  </div>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {listings.map((listing) => (
+                  <Link
+                    key={listing.id}
+                    href={`/listing/${listing.id}`}
+                    className="group bg-white rounded-lg overflow-hidden hover:shadow-lg transition-shadow border border-gray-200"
+                  >
+                    {/* Image */}
+                    <div className="aspect-square bg-gray-100 relative overflow-hidden">
+                      {listing.imageUrl ? (
+                        <Image
+                          src={listing.imageUrl}
+                          alt={listing.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          <Search className="w-12 h-12" />
+                        </div>
+                      )}
+                    </div>
 
-                  {/* Content */}
-                  <div className="p-4">
-                    <p className="text-primary font-bold text-lg mb-2">
-                      {formatPrice(listing.price)} {getPriceSuffix(listing.listingType || "hourly")}
-                    </p>
-                    <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
-                      {listing.title}
-                    </h3>
-                    <p className="text-sm text-gray-600">{listing.authorName}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                    {/* Content */}
+                    <div className="p-4">
+                      <p className="text-primary font-bold text-lg mb-2">
+                        {formatPrice(listing.price)}{" "}
+                        {getPriceSuffix(listing.listingType || "hourly")}
+                      </p>
+                      <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
+                        {listing.title}
+                      </h3>
+                      <p className="text-sm text-gray-600">{listing.authorName}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              {totalPages > 1 && (
+                <div className="mt-10">
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          href={getPageHref(currentPage - 1)}
+                          className={
+                            currentPage === 1
+                              ? "pointer-events-none opacity-50"
+                              : undefined
+                          }
+                        />
+                      </PaginationItem>
+                      {paginationPages.map((page, index) => {
+                        const prevPage = paginationPages[index - 1];
+                        const hasGap = prevPage && page - prevPage > 1;
+                        return (
+                          <React.Fragment key={page}>
+                            {hasGap && (
+                              <PaginationItem>
+                                <PaginationEllipsis />
+                              </PaginationItem>
+                            )}
+                            <PaginationItem>
+                              <PaginationLink
+                                href={getPageHref(page)}
+                                isActive={page === currentPage}
+                              >
+                                {page}
+                              </PaginationLink>
+                            </PaginationItem>
+                          </React.Fragment>
+                        );
+                      })}
+                      <PaginationItem>
+                        <PaginationNext
+                          href={getPageHref(currentPage + 1)}
+                          className={
+                            currentPage === totalPages
+                              ? "pointer-events-none opacity-50"
+                              : undefined
+                          }
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
+            </>
           )}
         </main>
       </div>

@@ -19,6 +19,8 @@ export function DashboardTabs({
   activeTab = "listings",
   onTabChange,
 }: DashboardTabsProps) {
+  const isClient = userRole?.toLowerCase() === "client"
+
   const handleTabClick = (tab: "listings" | "profile" | "account") => {
     onTabChange?.(tab)
   }
@@ -57,9 +59,19 @@ export function DashboardTabs({
 
       {/* Right side - Navigation tabs */}
       <div className="flex items-center gap-15">
-        <Link href="/my-listings" className={cn("text-[1.625rem] text-background font-bold leading-normal transition-colors", activeTab === "listings" ? "text-primary" : "text-white hover:text-primary/80")}>
-          Your Listings
-        </Link>
+        {!isClient && (
+          <Link
+            href="/my-listings"
+            className={cn(
+              "text-[1.625rem] text-background font-bold leading-normal transition-colors",
+              activeTab === "listings"
+                ? "text-primary"
+                : "text-white hover:text-primary/80"
+            )}
+          >
+            Your Listings
+          </Link>
+        )}
         <Link href="/profile-settings" className={cn("text-[1.625rem] text-background font-bold leading-normal transition-colors", activeTab === "profile" ? "text-primary" : "text-white hover:text-primary/80")}>
           Profile Settings
         </Link>

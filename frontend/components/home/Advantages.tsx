@@ -104,7 +104,7 @@ export function Advantages() {
 
         {/* CTA Button */}
         <Button variant="secondary" size="default" asChild>
-          <a href="/coming-soon">Hire an Expert</a>
+          <a href="/search?q=">Hire an Expert</a>
         </Button>
       </div>
     </section>

@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { formatPrice } from "@/constants";
 import { Button } from "@/components/ui/button";
 import { clientSdk } from "@/lib/sharetribe.client";
@@ -72,6 +72,7 @@ const getLineItemTotals = (lineItems: any[]) => {
 
 export default function OrderPage() {
   const params = useParams();
+  const router = useRouter();
   const transactionId = params.id as string;
 
   const [transaction, setTransaction] = React.useState<any | null>(null);
@@ -223,20 +224,31 @@ export default function OrderPage() {
     }
   };
 
+  console.log('transaction', transaction);
   const listing = transaction?.included?.find((item: any) => item.type === "listing");
-  const provider = transaction?.included?.find((item: any) => item.type === "user");
+  const provider = transaction?.included?.find((item: any) => item.type === "user" && item.id?.uuid === transaction?.data?.relationships?.provider?.data?.id?.uuid);
   const providerProfile = provider?.attributes?.profile;
   const providerImage = transaction?.included?.find(
     (item: any) =>
       item.type === "image" && item.id?.uuid === provider?.relationships?.profileImage?.data?.id?.uuid
   );
-  const images = transaction?.included?.filter((item: any) => item.type === "image") || [];
+  console.log('provider', provider);
+  const listingImageRefs = listing?.relationships?.images?.data;
+  const images = Array.isArray(listingImageRefs)
+    ? listingImageRefs
+        .map((imageRef: any) =>
+          transaction?.included?.find(
+            (item: any) => item.type === "image" && item.id?.uuid === imageRef?.id?.uuid
+          )
+        )
+        .filter(Boolean)
+    : [];
   const booking = transaction?.included?.find((item: any) => item.type === "booking");
   const bookingStart = booking?.attributes?.start ? new Date(booking.attributes.start) : null;
   const bookingEnd = booking?.attributes?.end ? new Date(booking.attributes.end) : null;
 
   const transitions =
-    transaction?.data?.attributes?.transitions
+    transaction?.data?.attributes?.transitions || [];
   const lastTransition = transaction?.data?.attributes?.lastTransition;
   const isReviewRequired =
     !reviewSubmitted && lastTransition === "transition/review-1-by-provider";
@@ -246,14 +258,6 @@ export default function OrderPage() {
       <div className="max-w-7xl mx-auto px-6 py-10">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-10">
-            <div className="space-y-2">
-              <h1 className="text-3xl font-semibold text-gray-900">
-                Your booking request was successful!
-              </h1>
-              <p className="text-sm text-gray-600">
-                You&apos;ll be notified when the provider accepts your request.
-              </p>
-            </div>
 
             <div className="space-y-4">
               <h2 className="text-lg font-semibold text-gray-900">Activity</h2>
@@ -274,6 +278,16 @@ export default function OrderPage() {
                 </ul>
               )}
             </div>
+
+            <MessagesThread
+              messages={messages}
+              currentUserId={currentUserId}
+              messageText={messageText}
+              onMessageChange={setMessageText}
+              onSend={handleSendMessage}
+              isSending={isSending}
+              placeholder="Send a message to the provider..."
+            />
           </div>
 
           <aside className="space-y-6">
@@ -292,7 +306,7 @@ export default function OrderPage() {
               )}
 
               <div className="p-6 space-y-6">
-                <div className="flex items-center gap-3">
+                <Link href={`/u/${provider?.id?.uuid}`} className="flex items-center gap-3 cursor-pointer">
                   {providerImage ? (
                     <Image
                       src={providerImage.attributes?.variants?.default?.url}
@@ -313,7 +327,7 @@ export default function OrderPage() {
                         `${providerProfile?.firstName || ""} ${providerProfile?.lastName || ""}`.trim()}
                     </p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="flex items-center gap-3">
                   {images[0] ? (

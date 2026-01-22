@@ -8,6 +8,7 @@ import { Search, Mail, LogOut, User, Settings, Package, ChevronDown } from "luci
 import { clientSdk } from "@/lib/sharetribe.client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useUser } from "@/components/auth/user-context";
 
 interface UserData {
   firstName: string;
@@ -22,6 +23,7 @@ interface UserData {
 export function AuthHeader() {
   const pathname = usePathname();
   const router = useRouter();
+  const user = useUser();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -152,46 +154,52 @@ export function AuthHeader() {
         </div>
 
         {/* SEARCH BAR - Center */}
-        <form 
-          onSubmit={handleSearch}
-          className="hidden md:flex flex-1 max-w-2xl mx-8"
-        >
-          <div className="relative w-full">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search listings..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-background/10 border border-gray-700 rounded-full text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
-            />
-          </div>
-        </form>
+        {userData?.userType === "client" && (
+          <form
+            onSubmit={handleSearch}
+            className="hidden md:flex flex-1 max-w-2xl mx-8"
+          >
+            <div className="relative w-full">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search listings..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 bg-background/10 border border-gray-700 rounded-full text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
+              />
+            </div>
+          </form>
+        )}
 
         {/* RIGHT SIDE - Actions & Profile */}
         <div className="flex items-center gap-3 sm:gap-6 shrink-0">
           {/* Post a Listing Button - Desktop */}
-          <Button
-            variant="secondary"
-            size="default"
-            className="hidden lg:flex"
-            asChild
-          >
-            <Link href="/post-listing">Post a new listing</Link>
-          </Button>
+          {user?.attributes?.profile?.publicData?.userType !== "client" && (
+            <>
+              <Button
+                variant="secondary"
+                size="default"
+                className="hidden lg:flex"
+                asChild
+              >
+                <Link href="/post-listing">Post a new listing</Link>
+              </Button>
 
-          {/* Post a Listing Button - Tablet/Mobile (Icon + Text on larger screens) */}
-          <Button
-            variant="secondary"
-            size="default"
-            className="lg:hidden px-4"
-            asChild
-          >
-            <Link href="/post-listing" className="flex items-center gap-2">
-              <span className="hidden sm:inline">Post listing</span>
-              <span className="sm:hidden">Post</span>
-            </Link>
-          </Button>
+              {/* Post a Listing Button - Tablet/Mobile (Icon + Text on larger screens) */}
+              <Button
+                variant="secondary"
+                size="default"
+                className="lg:hidden px-4"
+                asChild
+              >
+                <Link href="/post-listing" className="flex items-center gap-2">
+                  <span className="hidden sm:inline">Post listing</span>
+                  <span className="sm:hidden">Post</span>
+                </Link>
+              </Button>
+            </>
+          )}
 
           {/* Inbox */}
           <Link
@@ -265,14 +273,16 @@ export function AuthHeader() {
 
                 {/* Menu Items */}
                 <div className="py-2">
-                  <Link
-                    href="/my-listings"
-                    onClick={() => setIsDropdownOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-background/50 transition text-white"
-                  >
-                    <Package className="w-5 h-5" />
-                    <span>Your listings</span>
-                  </Link>
+                  {user?.attributes?.profile?.publicData?.userType !== "client" && (
+                    <Link
+                      href="/my-listings"
+                      onClick={() => setIsDropdownOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-background/50 transition text-white"
+                    >
+                      <Package className="w-5 h-5" />
+                      <span>Your listings</span>
+                    </Link>
+                  )}
 
                   <Link
                     href="/profile-settings"

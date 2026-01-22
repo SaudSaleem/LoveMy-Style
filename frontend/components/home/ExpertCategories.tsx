@@ -55,7 +55,7 @@ export function ExpertCategories() {
           className="text-lg border-white"
           asChild
         >
-          <a href="/coming-soon">View All</a> 
+          <a href="/search?q=">View All</a> 
         </Button>
       </div>
     </section>

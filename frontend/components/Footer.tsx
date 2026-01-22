@@ -145,7 +145,7 @@ export function Footer() {
                 Earn Fairly; Work Flexibly.
               </p>
               <Button variant="primary" size="default" className="w-fit" asChild>
-                <a href="/coming-soon">Apply to Become an Expert</a>
+                <a href="/signup">Apply to Become an Expert</a>
               </Button>
             </div>
           </div>

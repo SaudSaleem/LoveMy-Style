@@ -353,7 +353,7 @@ export default function SalePage() {
               )}
 
               <div className="p-6 space-y-6">
-                <div className="flex items-center gap-3">
+                <Link href={`/u/${customer?.id?.uuid}`} className="flex items-center gap-3 cursor-pointer">
                   {customerImage ? (
                     <Image
                       src={customerImage.attributes?.variants?.default?.url}
@@ -374,7 +374,7 @@ export default function SalePage() {
                         `${customerProfile?.firstName || ""} ${customerProfile?.lastName || ""}`.trim()}
                     </p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="flex items-center gap-3">
                   {images[0] ? (

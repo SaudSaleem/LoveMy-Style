@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary: "bg-background text-black hover:bg-primary/90 hover:border-primary hover:text-white",
         
         // 3. Transparent button - transparent background with white text and white border
-        transparent: "bg-transparent text-white border-1 border-white hover:bg-background/10 hover:bg-background",
+        transparent: "bg-transparent text-white border-1 border-white hover:bg-background/10",
         
         // 4. Secondary button with primary color border
         "secondary-primary-outline": "bg-transparent border-1 border-primary hover:bg-primary/10",

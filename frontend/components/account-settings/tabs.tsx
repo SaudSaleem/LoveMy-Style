@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { useUser } from "@/components/auth/user-context"
 
 export type AccountTab = "contact" | "password" | "payout" | "payment"
 
@@ -14,6 +15,8 @@ export function AccountSettingsTabs({
   activeTab,
   onTabChange,
 }: AccountSettingsTabsProps) {
+  const user = useUser()
+
   return (
     <div className="flex flex-col gap-12 p-16 bg-muted" style={{ height: 'calc(100vh - 200px)' }}>
       {/* Contact Details Tab */}
@@ -45,18 +48,20 @@ export function AccountSettingsTabs({
       </button>
 
       {/* Payout Details Tab */}
-      <button
-        onClick={() => onTabChange("payout")}
-        className={cn(
-          "flex items-center gap-5 text-[1.875rem] font-bold leading-normal text-left transition-opacity",
-          activeTab === "payout" ? "text-black opacity-100" : "text-black opacity-50"
-        )}
-      >
-        Payout Details
-        {activeTab === "payout" && (
-          <div className="w-3.5 h-3.5 rounded-full bg-primary shrink-0" />
-        )}
-      </button>
+      {user?.attributes?.profile?.publicData?.userType !== "client" && (
+        <button
+          onClick={() => onTabChange("payout")}
+          className={cn(
+            "flex items-center gap-5 text-[1.875rem] font-bold leading-normal text-left transition-opacity",
+            activeTab === "payout" ? "text-black opacity-100" : "text-black opacity-50"
+          )}
+        >
+          Payout Details
+          {activeTab === "payout" && (
+            <div className="w-3.5 h-3.5 rounded-full bg-primary shrink-0" />
+          )}
+        </button>
+      )}
 
       {/* Payment Methods Tab */}
       <button

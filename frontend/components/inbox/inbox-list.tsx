@@ -182,7 +182,7 @@ const formatStatusLabel = (lastTransition?: string) => {
   if (normalized.includes("request")) return "Pending";
   if (normalized.includes("decline")) return "Declined";
   if (normalized.includes("cancel")) return "Canceled";
-  if (normalized.includes("complete")) return "Completed";
+  if (normalized.includes("complete") || normalized.includes("operator-complete") || normalized.startsWith("review")) return "Completed";
   console.log("currentUser", currentUser, normalized);
   if((currentUser === "client" || currentUser === "customer") && normalized.includes("confirm-payment")) return "Pending from Expert";
   return normalized

@@ -217,7 +217,7 @@ export function Experts() {
             Stop Guessing, Start Growing.
           </p>
           <Button variant="primary" size="default" asChild>
-            <a href="/coming-soon">Browse Experts</a>
+            <a href="/search?q=">Browse Experts</a>
           </Button>
         </div>
       </div>

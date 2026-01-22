@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { AuthHeader } from "@/components/AuthHeader";
 import { Footer } from "@/components/Footer";
 import { FooterBottom } from "@/components/FooterBottom";
-import { clientSdk } from "@/lib/sharetribe.client";
+import { UserProvider, type SafeUser } from "@/components/auth/user-context";
 
 export default function WithLayoutLayout({
   children,
@@ -13,16 +13,21 @@ export default function WithLayoutLayout({
   children: React.ReactNode;
 }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [user, setUser] = useState<SafeUser | null>(null);
 
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        // Try to fetch current user to check if authenticated
-        const response = await clientSdk.currentUser.show();
-        console.log('current user response', response);
+        const response = await fetch("/api/current-user");
+        if (!response.ok) {
+          throw new Error("Not authenticated");
+        }
+        const data = (await response.json()) as SafeUser;
+        setUser(data);
         setIsAuthenticated(true);
       } catch (error) {
         // User is not authenticated
+        setUser(null);
         setIsAuthenticated(false);
       }
     };
@@ -40,12 +45,12 @@ export default function WithLayoutLayout({
   }
 
   return (
-    <>
+    <UserProvider value={user}>
       {isAuthenticated ? <AuthHeader /> : <Header />}
       {children}
       <Footer />
       <FooterBottom />
-    </>
+    </UserProvider>
   );
 }
 

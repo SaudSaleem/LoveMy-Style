@@ -78,7 +78,7 @@ export function Header() {
         </Button>
 
         <Button variant="secondary" size="default" asChild className="hidden sm:block">
-          <a href="/signup">Hire an Expert</a>
+          <a href="/search?q=">Hire an Expert</a>
         </Button>
 
         <button
@@ -132,11 +132,11 @@ export function Header() {
             )}
             asChild
           >
-            <a href="/coming-soon">Apply as an Expert</a>
+            <a href="/signup">Apply as an Expert</a>
           </Button>
 
           <Button variant="secondary" size="default" className="w-full" asChild>
-            <a href="/coming-soon">Hire an Expert</a>
+            <a href="/search?q=">Hire an Expert</a>
           </Button>
         </div>
       </div>
