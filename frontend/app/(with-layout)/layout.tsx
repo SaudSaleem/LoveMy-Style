@@ -18,7 +18,8 @@ export default function WithLayoutLayout({
     const checkAuth = async () => {
       try {
         // Try to fetch current user to check if authenticated
-        await clientSdk.currentUser.show();
+        const response = await clientSdk.currentUser.show();
+        console.log('current user response', response);
         setIsAuthenticated(true);
       } catch (error) {
         // User is not authenticated

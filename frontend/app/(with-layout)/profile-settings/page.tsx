@@ -20,6 +20,7 @@ export default function ProfileSettingsPage() {
   })
   const [isLoading, setIsLoading] = React.useState(true)
   const [isSaving, setIsSaving] = React.useState(false)
+  const [loggedUserId, setLoggedUserId] = React.useState<string | null>(null)
   const [profileData, setProfileData] = React.useState({
     firstName: "",
     lastName: "",
@@ -62,6 +63,8 @@ export default function ProfileSettingsPage() {
         }
         console.log('avatar', avatar, user.relationships?.profileImage?.data?.id)
         
+        const currentUserId = user.id?.uuid ?? user.id
+        setLoggedUserId(currentUserId ? String(currentUserId) : null)
         setUserData({
           name: fullName || attributes.email || "User",
           role: (profile.publicData?.userType || profile.publicData?.category || "Member") as string,
@@ -230,6 +233,8 @@ export default function ProfileSettingsPage() {
         role: (profile.publicData?.userType || profile.publicData?.category || "Member") as string,
         avatar,
       })
+      const currentUserId = user.id?.uuid ?? user.id
+      setLoggedUserId(currentUserId ? String(currentUserId) : null)
       
       setProfileImagePreview(null)
       setProfileImageFile(null)
@@ -249,7 +254,11 @@ export default function ProfileSettingsPage() {
   }
 
   const handleViewListing = () => {
-    router.push("/my-listings")
+    if (loggedUserId) {
+      router.push(`/u/${loggedUserId}`)
+      return
+    }
+    toast.error("Unable to open your public profile yet.")
   }
 
   if (isLoading) {

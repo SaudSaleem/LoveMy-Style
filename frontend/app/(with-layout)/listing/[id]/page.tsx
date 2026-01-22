@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowLeft, MapPin, Calendar as CalendarIcon, User, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { ReviewCard, ReviewCardData } from "@/components/reviews/review-card";
 import {
   Select,
   SelectContent,
@@ -58,6 +59,8 @@ export default function ListingDetailPage() {
   const [currentMonth, setCurrentMonth] = React.useState<Date>(new Date());
   const [bookingBreakdown, setBookingBreakdown] = React.useState<any>(null);
   const [isLoadingBreakdown, setIsLoadingBreakdown] = React.useState(false);
+  const [reviews, setReviews] = React.useState<ReviewCardData[]>([]);
+  const [isReviewsLoading, setIsReviewsLoading] = React.useState(false);
 
   // Fetch current user
   React.useEffect(() => {
@@ -84,7 +87,7 @@ export default function ListingDetailPage() {
           id: listingId  as any,
           include: ["author", "author.profileImage", "images"],
         });
-
+        console.log('listing response', response);
         setListing(response.data);
 
         // Check if current user is the owner
@@ -104,6 +107,51 @@ export default function ListingDetailPage() {
       fetchListing();
     }
   }, [listingId, currentUserId]);
+
+  React.useEffect(() => {
+    const fetchListingReviews = async () => {
+      setIsReviewsLoading(true);
+      try {
+        const response = await clientSdk.reviews.query({
+          listingId: listingId as any,
+          include: ["author"],
+        });
+        const data = response.data.data || [];
+        const included = response.data.included || [];
+
+        const formattedReviews = data.map((review: any) => {
+          const attributes = review.attributes || {};
+          const authorId = review.relationships?.author?.data?.id?.uuid;
+          const author = included.find(
+            (item: any) => item.type === "user" && item.id?.uuid === authorId
+          );
+          const authorProfile = (author?.attributes?.profile || {}) as any;
+
+          return {
+            id: review.id.uuid || review.id,
+            rating: attributes.rating,
+            content: attributes.content,
+            authorName:
+              authorProfile.displayName ||
+              `${authorProfile.firstName || ""} ${authorProfile.lastName || ""}`.trim() ||
+              "User",
+            createdAt: attributes.createdAt,
+            subjectName: listing?.data?.attributes?.title,
+          };
+        });
+
+        setReviews(formattedReviews);
+      } catch (error) {
+        console.error("Error fetching listing reviews:", error);
+      } finally {
+        setIsReviewsLoading(false);
+      }
+    };
+
+    if (listingId) {
+      fetchListingReviews();
+    }
+  }, [listingId, listing?.data?.attributes?.title]);
 
   // Function to fetch timeslots for a specific month
   const fetchTimeSlotsForMonth = React.useCallback(async (month: Date) => {
@@ -427,8 +475,14 @@ export default function ListingDetailPage() {
   const attributes = listing.data.attributes;
   const publicData = attributes.publicData || {};
   const price = attributes.price;
-  const images = listing.included?.filter((item: any) => item.type === "image") || [];
+  const listingImageIds =
+    listing.data.relationships?.images?.data?.map((img: any) => img.id?.uuid) || [];
+  const images =
+    listing.included?.filter(
+      (item: any) => item.type === "image" && listingImageIds.includes(item.id?.uuid)
+    ) || [];
   const author = listing.included?.find((item: any) => item.type === "user");
+  const authorId = listing.data.relationships?.author?.data?.id?.uuid;
   const authorProfile = author?.attributes?.profile;
   const authorImage = listing.included?.find(
     (item: any) => item.type === "image" && item.id?.uuid === author?.relationships?.profileImage?.data?.id?.uuid
@@ -488,7 +542,10 @@ export default function ListingDetailPage() {
               <h1 className="text-3xl font-bold text-gray-900 mb-4">{attributes.title}</h1>
               
               {/* Author Info */}
-              <div className="flex items-center gap-3 py-4 border-y border-gray-200">
+              <Link
+                href={authorId ? `/u/${authorId}` : "#"}
+                className="flex items-center gap-3 py-4 border-y border-gray-200"
+              >
                 {authorImage ? (
                   <Image
                     src={authorImage.attributes?.variants?.default?.url}
@@ -508,7 +565,7 @@ export default function ListingDetailPage() {
                   </p>
                   <p className="text-sm text-gray-600">Expert</p>
                 </div>
-              </div>
+              </Link>
             </div>
 
             {/* Description */}
@@ -805,6 +862,25 @@ export default function ListingDetailPage() {
             </div>
           </div>
         </div>
+        <section className="mx-auto pb-14 mt-14">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-semibold text-gray-900">Reviews</h2>
+            <p className="text-sm text-gray-500">
+              {isReviewsLoading ? "Loading reviews..." : `${reviews.length} total`}
+            </p>
+          </div>
+          {reviews.length === 0 && !isReviewsLoading ? (
+            <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-10 text-center text-sm text-gray-500">
+              No reviews for this listing yet.
+            </div>
+          ) : (
+            <div className="mt-6 space-y-4">
+              {reviews.map((review) => (
+                <ReviewCard key={review.id} review={review} variant="listing" />
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

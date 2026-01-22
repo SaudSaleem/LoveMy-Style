@@ -3,11 +3,20 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import { formatPrice } from "@/constants";
 import { Button } from "@/components/ui/button";
 import { clientSdk } from "@/lib/sharetribe.client";
 import { MessagesThread } from "@/components/messages/messages-thread";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const formatTimeLabel = (date: Date) => {
   const day = date.toLocaleDateString("en-US", { weekday: "short" });
@@ -71,6 +80,11 @@ export default function OrderPage() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSending, setIsSending] = React.useState(false);
   const [currentUserId, setCurrentUserId] = React.useState<string | null>(null);
+  const [reviewRating, setReviewRating] = React.useState<number | null>(null);
+  const [reviewContent, setReviewContent] = React.useState("");
+  const [reviewError, setReviewError] = React.useState("");
+  const [reviewSubmitted, setReviewSubmitted] = React.useState(false);
+  const [isReviewSubmitting, setIsReviewSubmitting] = React.useState(false);
 
   React.useEffect(() => {
     const fetchCurrentUser = async () => {
@@ -98,6 +112,7 @@ export default function OrderPage() {
           throw new Error(errorData.error || "Failed to load transaction");
         }
         const data = await response.json();
+        console.log('transaction data', data);
         setTransaction(data);
         const includedMessages = (data.included || []).filter(
           (item: any) => item.type === "message"
@@ -160,6 +175,54 @@ export default function OrderPage() {
     }
   };
 
+  const handleReviewTransition = async () => {
+    if (!reviewRating || reviewContent.trim().length === 0) {
+      setReviewError("Please add a rating and a review to continue.");
+      return;
+    }
+
+    setReviewError("");
+    setIsReviewSubmitting(true);
+    try {
+      const response = await fetch("/api/transaction-transition", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id: transactionId,
+          transition: "transition/review-2-by-customer",
+          params: {
+            reviewRating: reviewRating,
+            reviewContent: reviewContent.trim(),
+          },
+        }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("API error:", errorData);
+        throw new Error(errorData.error || "Failed to submit review");
+      }
+      const data = await response.json();
+      setTransaction(data);
+      setReviewSubmitted(true);
+      toast.success("Review submitted successfully.", {
+        position: "top-center",
+        duration: Infinity,
+        closeButton: true,
+      });
+    } catch (error: any) {
+      console.error("Error submitting review:", error);
+      toast.error(error?.message || "Failed to submit review.", {
+        position: "top-center",
+        duration: Infinity,
+        closeButton: true,
+      });
+    } finally {
+      setIsReviewSubmitting(false);
+    }
+  };
+
   const listing = transaction?.included?.find((item: any) => item.type === "listing");
   const provider = transaction?.included?.find((item: any) => item.type === "user");
   const providerProfile = provider?.attributes?.profile;
@@ -172,7 +235,11 @@ export default function OrderPage() {
   const bookingStart = booking?.attributes?.start ? new Date(booking.attributes.start) : null;
   const bookingEnd = booking?.attributes?.end ? new Date(booking.attributes.end) : null;
 
-  const transitions = transaction?.data?.attributes?.transitions.filter((tr: any) => tr.by.includes("customer")) || [];
+  const transitions =
+    transaction?.data?.attributes?.transitions
+  const lastTransition = transaction?.data?.attributes?.lastTransition;
+  const isReviewRequired =
+    !reviewSubmitted && lastTransition === "transition/review-1-by-provider";
 
   return (
     <div className="min-h-screen bg-white">
@@ -196,8 +263,8 @@ export default function OrderPage() {
                 <ul className="space-y-3 text-sm text-gray-700">
                   {transitions.map((transition: any, index: number) => (
                     <li key={`${transition.transition}-${index}`} className="space-y-1">
-                      <p className="font-medium">
-                        {transition.transition.replace("transition/", "")}
+                      <p className="font-medium capitalize">
+                        {transition.transition.replace("transition/", "")} by {transition.by == "customer" ? "customer (you)" : transition.by}
                       </p>
                       <p className="text-xs text-gray-500">
                         {formatMessageTime(new Date(transition.createdAt))}
@@ -207,16 +274,6 @@ export default function OrderPage() {
                 </ul>
               )}
             </div>
-
-            <MessagesThread
-              messages={messages}
-              currentUserId={currentUserId}
-              messageText={messageText}
-              onMessageChange={setMessageText}
-              onSend={handleSendMessage}
-              isSending={isSending}
-              placeholder="Send a message to the provider..."
-            />
           </div>
 
           <aside className="space-y-6">
@@ -384,6 +441,57 @@ export default function OrderPage() {
           <div className="text-sm text-gray-500 mt-6">Loading order details...</div>
         )}
       </div>
+      <Dialog open={isReviewRequired} onOpenChange={() => {}}>
+        <DialogContent className="max-w-[500px]" showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>Leave a review</DialogTitle>
+            <DialogDescription>
+              Please add a rating and review before continuing.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-gray-700">Rating</p>
+              <div className="flex items-center gap-2">
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <Button
+                    key={rating}
+                    type="button"
+                    variant={reviewRating === rating ? "primary" : "outline"}
+                    onClick={() => setReviewRating(rating)}
+                    className="h-9 w-9 p-0"
+                  >
+                    {rating}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-gray-700">Review</p>
+              <textarea
+                className="w-full rounded-md border border-gray-200 p-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
+                rows={4}
+                placeholder="Share your experience..."
+                value={reviewContent}
+                onChange={(event) => setReviewContent(event.target.value)}
+              />
+            </div>
+            {reviewError && (
+              <p className="text-sm text-red-600">{reviewError}</p>
+            )}
+          </div>
+          <DialogFooter className="flex items-center gap-4 pt-6">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleReviewTransition}
+              disabled={isReviewSubmitting}
+            >
+              {isReviewSubmitting ? "Submitting..." : "Submit review"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

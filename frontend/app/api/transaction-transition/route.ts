@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     return NextResponse.json(sdkResponse.data);
   } catch (e: any) {
     const error = e.data?.errors?.[0];
-    console.error("CONFLICT REASON:", error?.code);
+    console.error("CONFLICT REASON:", e.data);
     console.error("FULL ERROR DETAILS:", e?.data?.errors);
     return NextResponse.json({ error: e || "Forbidden" }, { status: e?.status || 403 });
   }

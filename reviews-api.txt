@@ -1,0 +1,121 @@
+Reviews
+API prefix
+
+/v1/api/reviews
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "81a0170a-ecc2-4fe1-9aae-e86226023717"},
+    type: "review",
+    attributes: {
+      "type": "ofProvider",
+      "state": "public",
+      "rating": 5,
+      "content": "The bike was awesome and everything went smoothly.\n\nThanks!",
+      "createdAt": new Date("2025-04-25T11:10:14.123Z"),
+      "deleted": "false"
+    }
+  }
+}
+The review resource format represent reviews posted by transaction parties about one another. Reviews are only posted during a transaction through the transaction process and as such, the Marketplace API does not contain commands for posting new reviews.
+
+review resource format
+Attribute	Description
+type	(string) The review type - one of ofProvider or ofCustomer. ofProvider reviews are written by customers in a transaction and are considered as reviews about both the provider and the listing in that transaction. ofCustomer reviews are written by providers and are about the customer in the transaction.
+state	(string) The review state - one of public or pending. If a review is in pending state, its content and rating attributes are always returned as null. Reviews are created and made public through your transaction process.
+rating	(number, integer) The rating given with the review. An integer from 1 to 5, inclusive.
+content	(string) The content of the view.
+createdAt	(string, timestamp) The date and time the review was written, in ISO 8601 format.
+deleted	(boolean) Flag indicating whether the review has been deleted. If true, all other attributes of the review will be returned as default values (false for booleans and null for all else). Used when relationship requires a deleted review.
+Use sparse attributes to reduce unnecessary data and speed up requests when querying large amounts of data. Learn more about sparse attributes.
+review relationships
+Relationship	Resource type	Cardinality	Description
+author	user	one	The user that wrote the review. Supported nested relationships: author.profileImage.
+listing	listing	one	The listing that the review is about. The relationship is available only for reviews of type ofProvider.
+subject	user	one	The user that the review is about. Supported nested relationships: subject.profileImage.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Show review
+HTTP request
+
+GET /v1/api/reviews/show
+
+Example request
+
+sdk.reviews.show({
+  id: new UUID("81a0170a-ecc2-4fe1-9aae-e86226023717")
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "81a0170a-ecc2-4fe1-9aae-e86226023717"},
+    type: "review",
+    attributes: {
+      "type": "ofProvider",
+      "state": "public",
+      "rating": 5,
+      "content": "The bike was awesome and everything went smoothly.\n\nThanks!",
+      "createdAt": new Date("2025-04-25T11:10:14.123Z")
+    }
+  }
+}
+Query returning data about a given review.
+
+Query parameters
+Parameter	Description
+id	(uuid) The review ID.
+Query reviews
+HTTP request
+
+GET /v1/api/reviews/query
+
+Example request
+
+// Query all reviews about given listing
+sdk.reviews.query({
+  listingId: new UUID("c6ff7190-bdf7-47a0-8a2b-e3136e74334f'")
+}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: [
+    {
+      id: UUID {uuid: "6cc2ea02-0695-42d1-9b7e-f8608e9aee73"},
+      type: "review",
+      attributes: {
+        type: "ofProvider",
+        state: "pending",
+        rating: null,
+        content: null,
+        createdAt: new Date("2025-04-29T10:18:43.124Z")
+      }
+    },
+    {
+      id: UUID {uuid: "81a0170a-ecc2-4fe1-9aae-e86226023717"},
+      type: "review",
+      attributes: {
+        type: "ofProvider",
+        state: "public",
+        rating: 5,
+        content: "The bike was awesome and everything went smoothly.\n\nThanks!",
+        createdAt: new Date("2025-04-25T11:10:14.123Z")
+      }
+    },
+    {...},
+    {...}
+  ],
+  meta: {
+    totalItems: 4,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}
