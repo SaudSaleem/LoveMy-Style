@@ -21,7 +21,6 @@ export async function GET() {
         deleted: Boolean(attributes.deleted),
         email: attributes.email ?? null,
         emailVerified: Boolean(attributes.emailVerified),
-        state: attributes.state ?? null,
         profile: {
           displayName: profile.displayName ?? null,
           publicData: {
