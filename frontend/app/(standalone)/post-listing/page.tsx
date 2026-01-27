@@ -100,10 +100,13 @@ function PostListingContent() {
                     if (plan.entries && Array.isArray(plan.entries) && plan.entries.length > 0) {
                         const schedules = convertAvailabilityPlanToSchedule(plan)
                         console.log("Converted schedules:", schedules)
-                        
+                        const seatsFromPlan =
+                            plan.entries.find((entry: any) => typeof entry.seats === "number")?.seats ?? 1
+
                         const scheduleData = {
                             schedules,
-                            timezone: plan.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+                            timezone: plan.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+                            seats: seatsFromPlan,
                         }
                         console.log("Setting default schedule:", scheduleData)
                         setDefaultSchedule(scheduleData)
@@ -467,7 +470,8 @@ function PostListingContent() {
                         updateParams.availabilityPlan = convertScheduleToAvailabilityPlan(
                             defaultSchedule.schedules,
                             defaultSchedule.timezone,
-                            listingType
+                            listingType,
+                            defaultSchedule.seats
                         )
                         console.log("Availability plan:", updateParams.availabilityPlan)
                     }
@@ -609,6 +613,7 @@ function PostListingContent() {
                             defaultSchedule={defaultSchedule}
                             onDefaultScheduleChange={setDefaultSchedule}
                             listingId={listingId}
+                            listingType={listingType}
                         />
                     )}
 

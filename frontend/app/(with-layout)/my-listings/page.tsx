@@ -25,17 +25,27 @@ export default function ListingsPage() {
         const response = await clientSdk.currentUser.show({
           include: ["profileImage"],
         })
-        
         const user = response.data.data
         const attributes = user.attributes
         const profile = attributes.profile
 
+        // Get profile image URL from included array
+        let avatar: string | undefined = undefined
+        if (user.relationships?.profileImage?.data?.id) {
+          const profileImageId = user.relationships.profileImage.data.id.uuid
+          const imageData = response.data.included?.find(
+            (item: any) => item.type === 'image' && item.id?.uuid === profileImageId
+          )
+          const variants = imageData?.attributes?.variants as any
+          if (variants?.default?.url) {
+            avatar = variants.default.url
+          }
+        }
+
         setUserData({
           name: `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || attributes.email || "User",
           role: (profile.publicData?.userType || profile.publicData?.category || "Member") as string,
-          avatar: user.relationships?.profileImage?.data?.id 
-            ? `https://sharetribe.imgix.net/${user.relationships.profileImage.data.id}` 
-            : undefined,
+          avatar
         })
       } catch (error) {
         console.error("Error fetching user data:", error)
@@ -76,7 +86,7 @@ export default function ListingsPage() {
       {/* Content Area */}
       <div className="flex-1">
         {activeTab === "listings" && (
-         <Listings />
+          <Listings />
         )}
 
         {activeTab === "profile" && (

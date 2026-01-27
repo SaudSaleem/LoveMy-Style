@@ -103,8 +103,10 @@ export async function uploadImage(file: File) {
 export function convertScheduleToAvailabilityPlan(
   schedules: DaySchedule[],
   timezone: string,
-  listingType: string
+  listingType: string,
+  seats: number = 1
 ) {
+  const seatsValue = listingType === 'per_person' ? Math.max(1, seats) : 1
   const entries = schedules
     .filter((schedule) => schedule.enabled && schedule.timeSlots.length > 0)
     .flatMap((schedule) => {
@@ -114,7 +116,7 @@ export function convertScheduleToAvailabilityPlan(
         dayOfWeek,
         startTime: slot.start,
         endTime: slot.end,
-        seats: listingType === 'per_person' ? 500 : 1,
+        seats: seatsValue,
       }))
     })
 

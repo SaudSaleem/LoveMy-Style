@@ -18,6 +18,7 @@ interface StepAvailabilityProps {
   defaultSchedule?: any
   onDefaultScheduleChange?: (value: any) => void
   listingId?: string | null
+  listingType?: string
 }
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -34,11 +35,13 @@ export const StepAvailability = ({
   defaultSchedule,
   onDefaultScheduleChange,
   listingId,
+  listingType,
 }: StepAvailabilityProps) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isExceptionDialogOpen, setIsExceptionDialogOpen] = useState(false)
   const [savedSchedule, setSavedSchedule] = useState<DaySchedule[] | null>(null)
   const [savedTimezone, setSavedTimezone] = useState<string>("")
+  const [seats, setSeats] = useState<number>(1)
   const [exceptions, setExceptions] = useState<Exception[]>([])
   const [currentWeekStart, setCurrentWeekStart] = useState(new Date())
 
@@ -48,14 +51,18 @@ export const StepAvailability = ({
       console.log("Initializing with default schedule:", defaultSchedule)
       setSavedSchedule(defaultSchedule.schedules)
       setSavedTimezone(defaultSchedule.timezone)
+      if (typeof defaultSchedule.seats === "number") {
+        setSeats(defaultSchedule.seats)
+      }
     }
   }, [defaultSchedule])
 
-  const handleSaveSchedule = (schedules: DaySchedule[], timezone: string) => {
+  const handleSaveSchedule = (schedules: DaySchedule[], timezone: string, nextSeats: number) => {
     setSavedSchedule(schedules)
     setSavedTimezone(timezone)
+    setSeats(nextSeats)
     if (onDefaultScheduleChange) {
-      onDefaultScheduleChange({ schedules, timezone })
+      onDefaultScheduleChange({ schedules, timezone, seats: nextSeats })
     }
   }
 
@@ -78,14 +85,19 @@ export const StepAvailability = ({
       }
 
       // Determine seats based on exception type
-      const seats = exception.type === "available" ? 1 : 0
+    const seatsValue =
+      exception.type === "available"
+        ? listingType === "per_person"
+          ? Math.max(1, seats)
+          : 1
+        : 0
 
       // Create exception via API
       await createAvailabilityException({
         listingId,
         start: startDateTime,
         end: endDateTime,
-        seats,
+      seats: seatsValue,
       })
 
       // Add to local state
@@ -173,6 +185,8 @@ export const StepAvailability = ({
         onSave={handleSaveSchedule}
         initialSchedules={savedSchedule || undefined}
         initialTimezone={savedTimezone || undefined}
+        initialSeats={seats}
+        listingType={listingType}
       />
 
       {/* Exception Dialog */}

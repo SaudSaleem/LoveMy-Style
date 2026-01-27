@@ -30,7 +30,7 @@ export function Listings() {
         const response = await clientSdk.ownListings.query({
           include: ["images"],
         })
-
+        console.log("Listings response:", response)
         const data = response.data.data
         const included = response.data.included || []
 
@@ -138,7 +138,7 @@ export function Listings() {
               {/* Listing Item */}
               <div className="flex items-center gap-10 py-5 w-full">
                 {/* Thumbnail */}
-                <div className="w-[7.375rem] h-[7.813rem] rounded-[0.625rem] bg-muted flex-shrink-0 overflow-hidden">
+                <Link href={`/listing/${listing.id}`} className="w-29.5 h-[7.813rem] rounded-[0.625rem] bg-muted shrink-0 overflow-hidden">
                   {listing.imageUrl ? (
                     <img
                       src={listing.imageUrl}
@@ -150,17 +150,17 @@ export function Listings() {
                       <span className="text-muted-foreground text-sm">No image</span>
                     </div>
                   )}
-                </div>
+                </Link>
 
                 {/* Title & Description */}
-                <div className="flex flex-col gap-2 min-w-0" style={{width: '17rem'}}>
+                <Link href={`/listing/${listing.id}`} className="flex flex-col gap-2 min-w-0" style={{width: '17rem'}}>
                   <h2 className="text-[1.875rem] font-bold text-foreground leading-tight">
                     {listing.title}
                   </h2>
                   <p className="text-[1.125rem] font-medium text-foreground/50 line-clamp-2">
                     {listing.description || "No description provided"}
                   </p>
-                </div>
+                </Link>
 
                 {/* Price */}
                 <div className="flex flex-col items-center gap-2 flex-shrink-0" style={{width: '10rem'}}>

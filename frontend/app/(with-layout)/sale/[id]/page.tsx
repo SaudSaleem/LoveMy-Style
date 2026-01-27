@@ -75,6 +75,7 @@ export default function SalePage() {
   const transactionId = params.id as string;
 
   const [transaction, setTransaction] = React.useState<any | null>(null);
+  const [seats, setSeats] = React.useState<number | null>(null);
   const [messages, setMessages] = React.useState<any[]>([]);
   const [messageText, setMessageText] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
@@ -114,6 +115,8 @@ export default function SalePage() {
         }
         const data = await response.json();
         console.log('transaction data', data);
+        const seats = data?.included?.find((item: any) => item.type === "booking")?.attributes?.seats || 1;
+        setSeats(seats);
         setTransaction(data);
         const includedMessages = (data.included || []).filter(
           (item: any) => item.type === "message"
@@ -190,6 +193,10 @@ export default function SalePage() {
           params: {},
         }),
       });
+      // refresh the page on response success
+      if (response.ok) {
+        window.location.reload();
+      }
       if (!response.ok) {
         const errorData = await response.json();
         console.error("API error:", errorData);
@@ -197,7 +204,9 @@ export default function SalePage() {
       }
     } catch (error: any) {
       console.error("Error updating request:", error);
-      alert(error?.message || "Failed to update request.");
+      toast.error(error?.message || "Failed to update request.", {
+        position: "top-center"
+      });
     } finally {
       setIsTransitioning(false);
     }
@@ -444,6 +453,7 @@ export default function SalePage() {
                                 currency,
                               })}{" "}
                               x {getQuantityValue(hourItem?.quantity)} hour
+                              {seats && seats > 1 ? ` x ${seats} seats` : ""}
                             </span>
                             <span className="font-semibold text-gray-900">
                               {formatPrice({

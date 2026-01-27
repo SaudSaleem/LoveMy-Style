@@ -59,6 +59,7 @@ export default function ListingDetailPage() {
   const [currentMonth, setCurrentMonth] = React.useState<Date>(new Date());
   const [bookingBreakdown, setBookingBreakdown] = React.useState<any>(null);
   const [isLoadingBreakdown, setIsLoadingBreakdown] = React.useState(false);
+  const [selectedSeats, setSelectedSeats] = React.useState<number>(1);
   const [reviews, setReviews] = React.useState<ReviewCardData[]>([]);
   const [isReviewsLoading, setIsReviewsLoading] = React.useState(false);
 
@@ -159,8 +160,8 @@ export default function ListingDetailPage() {
     
     const listingType = listing.data.attributes.publicData.listingType;
     
-    // Only fetch timeslots for hourly listings
-    if (listingType !== "hourly") return;
+    // Only fetch timeslots for supported booking types
+    if (listingType !== "hourly" && listingType !== "per_person") return;
     
     setIsLoadingTimeSlots(true);
     try {
@@ -190,7 +191,8 @@ export default function ListingDetailPage() {
 
   // Fetch time slots when listing is loaded or current month changes
   React.useEffect(() => {
-    if (listing && listing.data?.attributes?.publicData?.listingType === "hourly") {
+    const listingType = listing?.data?.attributes?.publicData?.listingType;
+    if (listingType === "hourly" || listingType === "per_person") {
       fetchTimeSlotsForMonth(currentMonth);
     }
   }, [listing, currentMonth, fetchTimeSlotsForMonth]);
@@ -228,6 +230,10 @@ export default function ListingDetailPage() {
           hourlyRate,
           hours,
           currency: listing?.data?.attributes?.price?.currency,
+          seats:
+            listing?.data?.attributes?.publicData?.listingType === "per_person"
+              ? selectedSeats
+              : undefined,
         });
 
         const response = await fetch("/api/booking-breakdown", {
@@ -240,6 +246,10 @@ export default function ListingDetailPage() {
               listingId: listingId,
               bookingStart: bookingStart.toISOString(),
               bookingEnd: bookingEnd.toISOString(),
+              seats:
+              listing?.data?.attributes?.publicData?.listingType === "per_person"
+                ? selectedSeats
+                : undefined,
               lineItems
             },
             transition: 'transition/request-payment',
@@ -264,7 +274,7 @@ export default function ListingDetailPage() {
     };
 
     fetchBookingBreakdown();
-  }, [selectedDate, startTime, endTime, listingId, listing]);
+  }, [selectedDate, startTime, endTime, listingId, listing, selectedSeats]);
 
   // Handle actual booking confirmation
   const handleBookNow = async () => {
@@ -287,6 +297,7 @@ export default function ListingDetailPage() {
         hourlyRate,
         hours,
         currency: listing?.data?.attributes?.price?.currency,
+        seats: selectedSeats ? selectedSeats : 1,
       });
 
       console.log('Calling initiate-booking API...');
@@ -302,6 +313,7 @@ export default function ListingDetailPage() {
             listingId: listingId,
             bookingStart: bookingStart.toISOString(),
             bookingEnd: bookingEnd.toISOString(),
+            seats: selectedSeats ? selectedSeats : 1,
             lineItems
           },
           transition: 'transition/request-payment',
@@ -450,6 +462,43 @@ export default function ListingDetailPage() {
     
     return times.sort();
   };
+
+  const availableSeatsForSelection = React.useMemo(() => {
+    if (!selectedDate || !startTime || !endTime) return null;
+
+    const [startHours, startMinutes] = startTime.split(":").map(Number);
+    const [endHours, endMinutes] = endTime.split(":").map(Number);
+
+    const selectionStart = new Date(selectedDate);
+    selectionStart.setHours(startHours, startMinutes, 0, 0);
+
+    const selectionEnd = new Date(selectedDate);
+    selectionEnd.setHours(endHours, endMinutes, 0, 0);
+
+    const overlappingSlots = getAvailableTimesForDate.filter((slot) => {
+      const slotStart = new Date(slot.attributes.start);
+      const slotEnd = new Date(slot.attributes.end);
+      return slotStart < selectionEnd && slotEnd > selectionStart;
+    });
+
+    if (overlappingSlots.length === 0) return 0;
+
+    return Math.max(
+      0,
+      Math.min(...overlappingSlots.map((slot) => slot.attributes.seats ?? 0))
+    );
+  }, [selectedDate, startTime, endTime, getAvailableTimesForDate]);
+
+  React.useEffect(() => {
+    if (availableSeatsForSelection === null) return;
+    if (availableSeatsForSelection <= 0) {
+      setSelectedSeats(1);
+      return;
+    }
+    setSelectedSeats((current) =>
+      Math.min(Math.max(current || 1, 1), availableSeatsForSelection)
+    );
+  }, [availableSeatsForSelection]);
 
   if (isLoading) {
     return (
@@ -635,7 +684,7 @@ export default function ListingDetailPage() {
               ) : (
                 <>
                   {/* Visitor View - Booking Interface */}
-                  {publicData.listingType === "hourly" ? (
+                  {publicData.listingType === "hourly" || publicData.listingType === "per_person" ? (
                     <div className="border border-gray-200 rounded-lg p-6 space-y-6">
                       <h3 className="text-lg font-semibold text-gray-900">Book this service</h3>
                       
@@ -716,6 +765,47 @@ export default function ListingDetailPage() {
                             </div>
                           )}
 
+                          {publicData.listingType === "per_person" &&
+                            selectedDate &&
+                            startTime &&
+                            endTime &&
+                            availableSeatsForSelection &&
+                            availableSeatsForSelection > 0 && (
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  Number of seats
+                                </label>
+                                <Select
+                                  value={String(selectedSeats)}
+                                  onValueChange={(value) =>
+                                    setSelectedSeats(
+                                      Math.max(1, Number.parseInt(value, 10) || 1)
+                                    )
+                                  }
+                                >
+                                  <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Select seats" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {Array.from(
+                                      { length: availableSeatsForSelection },
+                                      (_, index) => {
+                                        const seatCount = index + 1;
+                                        return (
+                                          <SelectItem
+                                            key={seatCount}
+                                            value={String(seatCount)}
+                                          >
+                                            {seatCount}
+                                          </SelectItem>
+                                        );
+                                      }
+                                    )}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            )}
+
                           {/* Booking Breakdown - Show when all fields are selected */}
                           {selectedDate && startTime && endTime && (
                             <div className="border-t border-gray-200 pt-4 space-y-4">
@@ -767,6 +857,9 @@ export default function ListingDetailPage() {
                                     <div className="flex items-center justify-between">
                                       <span className="text-gray-700">
                                         {formatPrice(price)} x {calculateBookingHours(startTime, endTime)} hours
+                                        {publicData.listingType === "per_person" && selectedSeats
+                                          ? ` x ${selectedSeats} seats`
+                                          : ""}
                                       </span>
                                       <span className="font-semibold text-gray-900">
                                         {formatPrice({

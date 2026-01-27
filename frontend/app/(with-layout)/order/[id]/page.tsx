@@ -383,8 +383,10 @@ export default function OrderPage() {
                   <div className="border-t border-gray-200 pt-4 space-y-3 text-sm">
                     {(() => {
                       const lineItems = transaction?.data?.attributes?.lineItems || [];
+                      console.log('transaction?.data', transaction);
                       const { customerSubtotal, customerFee, hourItem } =
                         getLineItemTotals(lineItems);
+                      const seats = transaction?.included?.find((item: any) => item.type === "booking")?.attributes?.seats || 1;
                       const currency =
                         transaction?.data?.attributes?.payinTotal?.currency || "GBP";
 
@@ -397,7 +399,9 @@ export default function OrderPage() {
                                 currency,
                               })}{" "}
                               x {getQuantityValue(hourItem?.quantity)} hour
+                              {seats > 1 ? ` x ${seats} seats` : ""}
                             </span>
+                            
                             <span className="font-semibold text-gray-900">
                               {formatPrice({
                                 amount: hourItem?.lineTotal?.amount || 0,

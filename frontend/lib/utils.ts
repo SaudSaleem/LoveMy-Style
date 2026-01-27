@@ -25,14 +25,15 @@ export const hourlyLineItems = ({
   commissionPercentage = COMMISSION_PERCENTAGE,
 }: HourlyLineItemsInput) => {
   const unitAmount = toMinorUnits(hourlyRate);
-  const lineTotalAmount = unitAmount * hours;
+  const seatsCount = typeof seats === "number" ? Math.max(1, seats) : 1;
+  const lineTotalAmount = unitAmount * hours * seatsCount;
   const commissionAmount = Math.round(
     (lineTotalAmount * commissionPercentage) / 100
   );
 
   const hourItem: Record<string, unknown> = {
     code: "line-item/hour",
-    quantity: hours,
+    quantity: hours * seatsCount,
     reversal: false,
     unitPrice: {
       amount: unitAmount,
@@ -44,10 +45,6 @@ export const hourlyLineItems = ({
     },
     includeFor: ["customer", "provider"],
   };
-
-  if (typeof seats === "number") {
-    hourItem.seats = seats;
-  }
 
   const providercommissionItem = {
     code: "line-item/provider-commission",

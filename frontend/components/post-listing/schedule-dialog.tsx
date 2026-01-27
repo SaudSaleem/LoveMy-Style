@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Plus, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -33,9 +34,11 @@ export interface DaySchedule {
 interface ScheduleDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSave?: (schedules: DaySchedule[], timezone: string) => void
+  onSave?: (schedules: DaySchedule[], timezone: string, seats: number) => void
   initialSchedules?: DaySchedule[]
   initialTimezone?: string
+  initialSeats?: number
+  listingType?: string
 }
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -80,13 +83,19 @@ export const ScheduleDialog = ({
   onOpenChange, 
   onSave,
   initialSchedules,
-  initialTimezone 
+  initialTimezone,
+  initialSeats,
+  listingType
 }: ScheduleDialogProps) => {
   
   const handleContinue = () => {
+    const seatsValue =
+      listingType === "per_person"
+        ? Math.max(1, Number.parseInt(seatsInput, 10) || 1)
+        : 1
     // Save the schedule data
     if (onSave) {
-      onSave(schedules, timezone)
+      onSave(schedules, timezone, seatsValue)
     }
     onOpenChange(false)
   }
@@ -117,6 +126,9 @@ export const ScheduleDialog = ({
   }, [])
 
   const [timezone, setTimezone] = useState(initialTimezone || defaultTimezone)
+  const [seatsInput, setSeatsInput] = useState(
+    String(Math.max(1, Number(initialSeats) || 1))
+  )
   const [schedules, setSchedules] = useState<DaySchedule[]>(
     initialSchedules || DAYS.map((day) => ({
       day,
@@ -139,6 +151,12 @@ export const ScheduleDialog = ({
       setTimezone(initialTimezone)
     }
   }, [initialTimezone])
+
+  useEffect(() => {
+    if (typeof initialSeats === "number" && !Number.isNaN(initialSeats)) {
+      setSeatsInput(String(Math.max(1, initialSeats)))
+    }
+  }, [initialSeats])
 
   const toggleDay = (dayIndex: number) => {
     const newSchedules = [...schedules]
@@ -272,6 +290,21 @@ export const ScheduleDialog = ({
               </SelectContent>
             </Select>
           </Field>
+
+          {listingType === "per_person" && (
+            <Field>
+              <FieldLabel className="text-lg font-medium">
+                Number of seats
+              </FieldLabel>
+              <Input
+                type="number"
+                min={1}
+                value={seatsInput}
+                onChange={(e) => setSeatsInput(e.target.value)}
+                className="h-15 px-6 text-lg font-medium rounded-[0.625rem]"
+              />
+            </Field>
+          )}
 
           {/* Weekly Schedule */}
           <div className="flex flex-col gap-2.5">

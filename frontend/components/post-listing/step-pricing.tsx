@@ -270,101 +270,107 @@ export const StepPricing = ({
               />
             </Field>
 
-            {/* Session Length - Only for Booking Per Person */}
-            {isBookingPerPerson && (
-              <Field>
-                <FieldLabel className="text-lg font-medium">
-                  Session length
-                </FieldLabel>
-                <div className="flex gap-4">
-                  {/* Hours Select */}
-                  <Select value={sessionHours} onValueChange={onSessionHoursChange}>
-                    <SelectTrigger className="h-15 px-6 text-lg font-medium rounded-[0.625rem] flex-1">
-                      <SelectValue placeholder="1 hour" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {HOUR_OPTIONS.map((hour) => (
-                        <SelectItem key={hour} value={hour}>
-                          {hour} {parseInt(hour) === 1 ? "hour" : "hours"}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
 
-                  {/* Minutes Select */}
-                  <Select value={sessionMinutes} onValueChange={onSessionMinutesChange}>
-                    <SelectTrigger className="h-15 px-6 text-lg font-medium rounded-[0.625rem] flex-1">
-                      <SelectValue placeholder="0 minutes" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {MINUTE_OPTIONS.map((minute) => (
-                        <SelectItem key={minute} value={minute}>
-                          {minute} {parseInt(minute) === 1 ? "minute" : "minutes"}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </Field>
-            )}
+            {/* Booking-per-person session controls are hidden for now. */}
+            {false && (
+              <>
+                {/* Session Length - Only for Booking Per Person */}
+                {isBookingPerPerson && (
+                  <Field>
+                    <FieldLabel className="text-lg font-medium">
+                      Session length
+                    </FieldLabel>
+                    <div className="flex gap-4">
+                      {/* Hours Select */}
+                      <Select value={sessionHours} onValueChange={onSessionHoursChange}>
+                        <SelectTrigger className="h-15 px-6 text-lg font-medium rounded-[0.625rem] flex-1">
+                          <SelectValue placeholder="1 hour" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {HOUR_OPTIONS.map((hour) => (
+                            <SelectItem key={hour} value={hour}>
+                              {hour} {parseInt(hour) === 1 ? "hour" : "hours"}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
 
-            {/* Separator - Only for Booking Per Person */}
-            {isBookingPerPerson && (
-              <div className="border-t border-border" />
-            )}
+                      {/* Minutes Select */}
+                      <Select value={sessionMinutes} onValueChange={onSessionMinutesChange}>
+                        <SelectTrigger className="h-15 px-6 text-lg font-medium rounded-[0.625rem] flex-1">
+                          <SelectValue placeholder="0 minutes" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {MINUTE_OPTIONS.map((minute) => (
+                            <SelectItem key={minute} value={minute}>
+                              {minute} {parseInt(minute) === 1 ? "minute" : "minutes"}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </Field>
+                )}
 
-            {/* Allowed booking start times - Only for Booking Per Person */}
-            {isBookingPerPerson && (
-              <Field>
-                <FieldLabel className="text-lg font-medium mb-6">
-                Allowed booking start times
-                </FieldLabel>
-                <RadioGroup
-                  value={bookingStartInterval}
-                  onValueChange={onBookingStartIntervalChange}
-                  className="flex flex-col gap-5"
-                >
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                      value="every-hour"
-                      id="every-hour"
-                      className="w-6 h-6"
-                    />
-                    <label
-                      htmlFor="every-hour"
-                      className="text-lg font-normal text-foreground cursor-pointer"
+                {/* Separator - Only for Booking Per Person */}
+                {isBookingPerPerson && (
+                  <div className="border-t border-border" />
+                )}
+
+                {/* Allowed booking start times - Only for Booking Per Person */}
+                {isBookingPerPerson && (
+                  <Field>
+                    <FieldLabel className="text-lg font-medium mb-6">
+                    Allowed booking start times
+                    </FieldLabel>
+                    <RadioGroup
+                      value={bookingStartInterval}
+                      onValueChange={onBookingStartIntervalChange}
+                      className="flex flex-col gap-5"
                     >
-                      Every hour
-                    </label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                      value="every-half-hour"
-                      id="every-half-hour"
-                      className="w-6 h-6"
-                    />
-                    <label
-                      htmlFor="every-half-hour"
-                      className="text-lg font-normal text-foreground cursor-pointer"
-                    >
-                      Every half hour
-                    </label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                      value="every-quarter-hour"
-                      id="every-quarter-hour"
-                      className="w-6 h-6"
-                    />
-                    <label
-                      htmlFor="every-quarter-hour"
-                      className="text-lg font-normal text-foreground cursor-pointer"
-                    >
-                      Every quarter hour
-                    </label>
-                  </div>
-                </RadioGroup>
-              </Field>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value="every-hour"
+                          id="every-hour"
+                          className="w-6 h-6"
+                        />
+                        <label
+                          htmlFor="every-hour"
+                          className="text-lg font-normal text-foreground cursor-pointer"
+                        >
+                          Every hour
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value="every-half-hour"
+                          id="every-half-hour"
+                          className="w-6 h-6"
+                        />
+                        <label
+                          htmlFor="every-half-hour"
+                          className="text-lg font-normal text-foreground cursor-pointer"
+                        >
+                          Every half hour
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value="every-quarter-hour"
+                          id="every-quarter-hour"
+                          className="w-6 h-6"
+                        />
+                        <label
+                          htmlFor="every-quarter-hour"
+                          className="text-lg font-normal text-foreground cursor-pointer"
+                        >
+                          Every quarter hour
+                        </label>
+                      </div>
+                    </RadioGroup>
+                  </Field>
+                )}
+              </>
             )}
           </>
         )}
