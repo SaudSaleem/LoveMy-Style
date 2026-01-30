@@ -20,6 +20,7 @@ export async function middleware(request: NextRequest) {
   });
 
   if (!response.ok) {
+    console.log("Not authenticated, redirecting to login", response)
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
