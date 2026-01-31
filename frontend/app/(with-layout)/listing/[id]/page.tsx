@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { clientSdk } from "@/lib/sharetribe.client";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,7 +43,9 @@ interface TimeSlot {
 export default function ListingDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const listingId = params.id as string;
+  const isVetted = searchParams.get("vetted") === "true";
   const [listing, setListing] = React.useState<any>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -281,6 +283,17 @@ export default function ListingDetailPage() {
     if (!selectedDate || !startTime || !endTime) return;
 
     try {
+      if (!isVetted) {
+        const calendlyUrl = new URL(
+          "https://calendly.com/john-lovemy/meeting-with-john-alston-lovemy-dofygate"
+        );
+        calendlyUrl.searchParams.set("utm_source", "lovemy_fashon");
+        calendlyUrl.searchParams.set("utm_campaign", "client_referral");
+        calendlyUrl.searchParams.set("utm_content", `listing_id_${listingId}`);
+        window.location.href = calendlyUrl.toString();
+        return;
+      }
+
       // Combine date with time to create full timestamps
       const [startHours, startMinutes] = startTime.split(":").map(Number);
       const [endHours, endMinutes] = endTime.split(":").map(Number);
@@ -930,6 +943,13 @@ export default function ListingDetailPage() {
                               <span className="text-sm text-gray-600 text-center block">
                                 You won't be charged yet
                               </span>
+                              {!isVetted && (
+                                <span className="text-sm text-gray-600 text-center block">
+                                  To ensure a perfect match with our fashion experts, all bookings begin with a brief,
+                                  complimentary consultation with the CEO of LoveMy Fashion. We'll discuss your style
+                                  goals and unlock your booking immediately after the call.
+                                </span>
+                              )}
                             </>
                           )}
                         </>
