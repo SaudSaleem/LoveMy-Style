@@ -361,7 +361,7 @@ export default function OrderPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <p className="text-sm font-semibold text-gray-700">BOOKING BREAKDOWN</p>
+                  <p className="text-lg font-semibold text-gray-700">BOOKING CONFIRMED</p>
 
                   <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
                     <div>
