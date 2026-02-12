@@ -119,7 +119,7 @@ export function AuthHeader() {
       <header className="w-full bg-foreground text-white border-b border-gray-800">
         <div className="flex items-center justify-between px-6 py-4 sm:px-12">
           <div className="shrink-0">
-            <Link href="/">
+            {userData?.userType === "expert" ? (
               <Image
                 src="/images/logos/LoveMyFashion-white.png"
                 alt="LoveMy Fashion Logo"
@@ -127,7 +127,17 @@ export function AuthHeader() {
                 height={114}
                 className="w-auto h-[48px]"
               />
-            </Link>
+            ) : (
+              <Link href="/">
+                <Image
+                  src="/images/logos/LoveMyFashion-white.png"
+                  alt="LoveMy Fashion Logo"
+                  width={215}
+                  height={114}
+                  className="w-auto h-[48px]"
+                />
+              </Link>
+            )}
           </div>
           <div className="flex items-center gap-4">
             <div className="w-8 h-8 bg-gray-700 rounded-full animate-pulse" />
@@ -142,15 +152,25 @@ export function AuthHeader() {
       <div className="flex items-center justify-between gap-4 px-6 py-4 sm:px-12">
         {/* LOGO - Left */}
         <div className="shrink-0">
-          <Link href="/">
+          {userData?.userType === "expert" ? (
             <Image
               src="/images/logos/LoveMyFashion-white.png"
               alt="LoveMy Fashion Logo"
               width={215}
               height={114}
-              className="w-auto h-[36px] sm:h-[48px]"
+              className="w-auto h-[48px]"
             />
-          </Link>
+          ) : (
+            <Link href="/">
+              <Image
+                src="/images/logos/LoveMyFashion-white.png"
+                alt="LoveMy Fashion Logo"
+                width={215}
+                height={114}
+                className="w-auto h-[36px] sm:h-[48px]"
+              />
+            </Link>
+          )}
         </div>
 
         {/* SEARCH BAR - Center */}

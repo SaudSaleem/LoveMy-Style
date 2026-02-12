@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +51,8 @@ export function Hero() {
             I'm looking for
           </span>
           <div className="flex gap-2 flex-wrap sm:flex-nowrap justify-center sm:justify-start">
-            <button
+            <Link
+              href="/search?q="
               onClick={() => setActiveTab("hour")}
               className={cn(
                 "px-8 py-3 rounded-full font-bold text-base transition-all whitespace-nowrap",
@@ -60,8 +62,9 @@ export function Hero() {
               )}
             >
               Experts by the Hour
-            </button>
-            <button
+            </Link>
+            <Link
+              href="/search?q="
               onClick={() => setActiveTab("consulting")}
               className={cn(
                 "px-8 py-3 rounded-full font-bold text-base transition-all whitespace-nowrap",
@@ -71,7 +74,7 @@ export function Hero() {
               )}
             >
               Consulting & Services
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -99,7 +102,7 @@ export function Hero() {
         {/* CTA Button */}
         <div className="mt-12 mb-12">
           <Button variant="primary" size="default" asChild>
-            <a href="/coming-soon">Hire an Industry Expert</a>
+            <Link href="/search?q=">Hire an Industry Expert</Link>
           </Button>
         </div>
       </div>

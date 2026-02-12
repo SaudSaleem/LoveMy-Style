@@ -8,9 +8,10 @@ import { Menu, User, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { clientSdk } from "@/lib/sharetribe.client";
 
 const navLinks = [
-  { href: "/coming-soon", label: "Hire Expertise" },
+  { href: "/search?q=", label: "Hire Expertise" },
   { href: "/coming-soon", label: "Self or Managed Service" },
   { href: "/coming-soon", label: "Clients" },
   { href: "/coming-soon", label: "Shop" },
@@ -22,10 +23,27 @@ export function Header() {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [userType, setUserType] = useState<string | null>(null);
 
   useEffect(() => {
     setIsMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const fetchUserType = async () => {
+      try {
+        const response = await clientSdk.currentUser.show();
+        const fetchedUserType = response?.data?.data?.attributes?.profile?.publicData?.userType;
+        console.log("fetchedUserType", fetchedUserType);
+        setUserType(typeof fetchedUserType === 'string' ? fetchedUserType : null);
+      } catch (error) {
+        // User is not logged in or error occurred
+        setUserType(null);
+      }
+    };
+
+    fetchUserType();
+  }, []);
 
   return (
     <header
@@ -39,7 +57,7 @@ export function Header() {
     >
       {/* LOGO */}
       <div className="shrink-0">
-        <Link href="/">
+        {userType === "expert" ? (
           <Image
             src="/images/logos/LoveMyFashion-white.png"
             alt="LoveMy Fashion Logo"
@@ -47,7 +65,17 @@ export function Header() {
             height={114}
             className="w-auto h-[48px] md:h-[60px]"
           />
-        </Link>
+        ) : (
+          <Link href="/">
+            <Image
+              src="/images/logos/LoveMyFashion-white.png"
+              alt="LoveMy Fashion Logo"
+              width={215}
+              height={114}
+              className="w-auto h-[48px] md:h-[60px]"
+            />
+          </Link>
+        )}
       </div>
 
       {/* NAVIGATION LINKS - DESKTOP */}
@@ -81,12 +109,12 @@ export function Header() {
           <a href="/search?q=">Hire an Expert</a>
         </Button>
 
-        <button
+        <Link href="/login"
           className="cursor-pointer hover:opacity-75 transition"
           aria-label="Account"
         >
           <User className="w-7 h-7 md:w-8 md:h-8" />
-        </button>
+        </Link>
 
         <button
           type="button"

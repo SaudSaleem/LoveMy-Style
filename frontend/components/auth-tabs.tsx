@@ -62,9 +62,15 @@ export function AuthTabs({ defaultTab = "login" }: AuthTabsProps) {
         username: loginData.email,
         password: loginData.password
       })
-
+      const response = await clientSdk.currentUser.show();
+      console.log(response);
+      const userType = response?.data?.data?.attributes?.profile?.publicData?.userType;
+      if (userType === "expert") {
+        window.location.href = '/my-listings';
+      } else {
+        window.location.href = '/search?q=';
+      }
       toast.success("Login successful!")
-      window.location.href = '/'
     } catch (error: any) {
       console.error("Login error:", error)
       
