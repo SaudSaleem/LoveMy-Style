@@ -1,8 +1,11 @@
-// // // lib/sharetribe.server.ts
-// import { createInstance } from 'sharetribe-flex-sdk';
+// Integration SDK
+import { createInstance } from 'sharetribe-flex-integration-sdk';
 
-// export const serverSdk = createInstance({
-//   clientId: process.env.NEXT_PUBLIC_SHARETRIBE_CLIENT_ID as string,
-//   clientSecret: process.env.SHARETRIBE_CLIENT_SECRET as string,
-// });
+console.log("serverSdk", process.env.INTEGRATION_API_CLIENT_ID);
+console.log("serverSdk", process.env.INTEGRATION_API_CLIENT_SECRET);
+
+export const serverSdk = createInstance({
+  clientId: process.env.INTEGRATION_API_CLIENT_ID as string,
+  clientSecret: process.env.INTEGRATION_API_CLIENT_SECRET as string,
+});
 

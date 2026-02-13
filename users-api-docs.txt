@@ -1,0 +1,481 @@
+Users
+API prefix
+
+/v1/integration_api/users/
+
+Example resource
+
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "user",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: false,
+      identityProviders: [
+        {
+          idpId: "facebook",
+          userId: "11223344"
+        }
+      ],
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I'm Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-0177"
+        },
+        privateData: {
+          newsletter: true
+        }
+      },
+      permissions: {
+        postListings: "permission/allow",
+        initiateTransactions: "permission/allow",
+        read: "permission/allow"
+      }
+    }
+  }
+}
+The user API resource represents public data about marketplace users.
+
+user resource format
+Attribute	Description
+banned	(boolean) DEPRECATED: Flag indicating whether the user is banned.
+deleted	(boolean) Flag indicating whether the user is deleted. Deleted users have all other attributes set to null or false.
+state	(string) User's state. See user states.
+createdAt	(string, timestamp) The date and time the user signed up in ISO 8601 format.
+email	(string, case insensitive) The user's email address. The email address acts as username.
+emailVerified	(boolean) Flag indicating if the user's email address had been verified.
+pendingEmail	(string, nullable) If present, the user is in the process of changing their email and have not yet verified the new (pending) address.
+stripeConnected	(boolean) Flag indicating if the user has completed creating a Stripe account.
+identityProviders	(array) Identity provider accounts the user is associated with. No sort order is guaranteed. See user identity provider.
+profile.firstName	(string) User's first name.
+profile.lastName	(string) User's last name.
+profile.displayName	(string) User's chosen display name. Defaults to first name plus initial of last name.
+profile.abbreviatedName	(string) Initials of user's first and last names.
+profile.bio	(string, nullable) User's bio.
+profile.publicData	(object) User's public data. See Extended data for details.
+profile.protectedData	(object) User's protected data. See Extended data for details.
+profile.privateData	(object) User's private data. See Extended data for details.
+profile.metadata	(object) User's public metadata. See Extended data for details.
+permissions	(object) User's permissions. See permissionSet for details. This attribute reflects the user's provisional permissions, which may be modified by other factors such as global settings. The user's effective permissions can be fetched via the effectivePermissionSet relationship.
+Use sparse attributes to reduce unnecessary data and speed up requests when querying large amounts of data. Learn more about sparse attributes.
+user identity provider
+Describes an identity provider user account that is associated with given user.
+
+Attribute	Description
+idpId	(string) IdP ID of the identity provider.
+userId	(string) User's account ID in the identity provider.
+user states
+A user resource type may be in one of the following states:
+
+State	Description
+active	The user is active. The user can perform any action that is not restricted because of permissions or by other mechanism.
+pendingApproval	The user is pending operator approval. The user won't be able to publish listings or initiate transactions until they're approved by an operator.
+banned	The user is banned from the marketplace. The user doesn't have authenticated access to any of the marketplace API endpoints.
+user permissionSet
+Object containing the permissions for the user. For each permission the possible values are "permission/allow" and "permission/deny".
+
+The permission set can have different values when fetched via the permissions attribute and the effectivePermissionSet relationship. The permissions attribute reflects the user's provisional permissions, which may be modified by other factors such as global settings. The user's final permissions, determined after considering all factors, can be obtained via the effectivePermissionSet relationship.
+
+Attribute	Description
+postListings	User's permission to post listings. If the permission is denied for the user, the endpoints POST /own_listings/create_draft, POST /own_listings/publish_draft, POST /own_listings/create and POST /own_listings/open of the Marketplace API respond with 403.
+initiateTransactions	User's permission to initiate transactions. If the permission is denied for the user, the endpoint POST /transactions/initiate responds with 403.
+read	User's permission to view listings and related data. If the permission is denied for the user, the endpoints GET /listings/query, GET /listings/show, GET /users/show, GET /timeslots/query, GET /reviews/query and GET /reviews/show respond with 403.
+user relationships
+Relationship	Resource type	Cardinality	Description
+marketplace	marketplace	one	The marketplace of the user.
+profileImage	image	one	(optional) User's profile image, if any.
+stripeAccount	stripeAccount	one	(optional) User's Stripe Account, if any.
+effectivePermissionSet	permissionSet	one	User's final permissions, determined after considering all factors, including global settings and defaults.
+Use the include query parameter to specify which relationships are included. Learn more about including related resources.
+Show user
+HTTP request
+
+GET /v1/integration_api/users/show
+
+Example request
+
+var userId = new UUID("3c073fae-6172-4e75-8b92-f560d58cd47c");
+integrationSdk.users.show({id: userId}).then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "user",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I'm Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-0177"
+        },
+        privateData: {
+          newsletter: true
+        }
+      },
+      permissions: {
+        postListings: "permission/allow",
+        initiateTransactions: "permission/allow",
+        read: "permission/allow"
+      }
+    }
+  }
+}
+Get the public details of a single user. You can look up the user by ID or by email address.
+
+Query parameters
+Parameter	Description
+id	(optional, uuid) The id of the user.
+email	(optional, string, case insensitive) The email address of the user.
+Query users
+HTTP request
+
+GET /v1/integration_api/users/query
+
+Example request
+
+var userId = new UUID("3c073fae-6172-4e75-8b92-f560d58cd47c");
+integrationSdk.users.query().then(res => {
+  // res.data contains the response data
+});
+Example response
+
+// res.data
+{
+  data: [
+    {
+      id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+      type: "user",
+      attributes: {
+        banned: false,
+        deleted: false,
+        state: "active",
+        createdAt: new Date("2025-03-28T09:12:58.866Z"),
+        email: "joe.dunphy@example.com",
+        emailVerified: true,
+        pendingEmail: null,
+        stripeConnected: false,
+        profile: {
+          firstName: "Joe",
+          lastName: "Dunphy",
+          displayName: "Joe D",
+          abbreviatedName: "JD",
+          bio: "Hello, I'm Joe.",
+          publicData: {
+            age: 27
+          },
+          protectedData: {
+            phoneNumber: "+1-202-555-0177"
+          },
+          privateData: {
+            newsletter: true
+          }
+        }
+      }
+    },
+    {...},
+    {...}
+  ],
+  meta: {
+    totalItems: 3,
+    totalPages: 1,
+    page: 1,
+    perPage: 100
+  }
+}
+Query all users of a marketplace. Results are sorted by users' createdAt time in descending order (i.e. most recent users are returned first).
+
+Endpoints that return multiple resources support and use pagination. The default page size is 100. Learn more about pagination.
+Query parameters
+Parameter	Description
+createdAtStart	(timestamp, optiona) Filter users by createdAt time. Only users created on or after the given time are returned. The timestamp must be in ISO 8601 format.
+createdAtEnd	(timestamp, optiona) Filter users by createdAt time. Only users created before the given time are returned. The timestamp must be in ISO 8601 format.
+meta_*	Query users by metadata attribute(s). See Extended data filtering below.
+priv_*	Query users by privateData attribute(s). See Extended data filtering below.
+prot_*	Query users by protectedData attribute(s). See Extended data filtering below.
+pub_*	Query users by publicData attribute(s). See Extended data filtering below.
+sort	(string) Specify sort criteria. Default is createdAt See Controlling sorting of users below.
+Extended data filtering
+Queries for metadata, privateData, protectedData and publicData attributes can be done only when extended data schema is defined for the attribute. Only top-level extended data attributes may have schema and are queriable, even though the extended data can be deeply nested. The supported schema types and query semantics are given below (use meta_, priv_, prot_ instead of pub_ for queries depending on the type of extended data):
+
+Schema type	Schema cardinality	Query syntax	Description
+enum	one	pub_ATTRIBUTE_KEY=VALUE1,[VALUE2[,...]]	Match users that have any of the given values as the exact value of ATTRIBUTE_KEY (i.e. OR semantics).
+enum	many	pub_ATTRIBUTE_KEY=has_all:VALUE1[,VALUE2[,...]]	Match users that have all given values for the given multi-enum ATTRIBUTE_KEY (i.e. AND semantics).
+enum	many	pub_ATTRIBUTE_KEY=VALUE1[,VALUE2[,...]]	Same as has_all:, we use AND semantics by default.
+enum	many	pub_ATTRIBUTE_KEY=has_any:VALUE1[,VALUE2[,...]]	Match users that have any of the given values for the multi-enum ATTRIBUTE_KEY (i.e. OR semantics).
+long	one	pub_ATTRIBUTE_KEY=VALUE	Match users that have a value of ATTRIBUTE_KEY that is exactly equal to VALUE.
+long	one	pub_ATTRIBUTE_KEY=START,END	Match users that have a value of ATTRIBUTE_KEY that is greater than or equal to START and less than END.
+long	one	pub_ATTRIBUTE_KEY=START,	Match users that have a value of ATTRIBUTE_KEY that is greater than or equal to START.
+long	one	pub_ATTRIBUTE_KEY=,END	Match users that have a value of ATTRIBUTE_KEY that is less than END.
+boolean	one	pub_ATTRIBUTE_KEY=VALUE	Match users that have a value of ATTRIBUTE_KEY that is equal to VALUE.
+Controlling sorting of users
+The users returned by this endpoint are ordered according to the specification given with sort query parameter. The default value is createdAt, i.e. users are ordered by createdAt time in descending order.
+
+The sort query parameter takes the form of comma-separated list of up to 3 attributes. Results are ordered first by the first one, then by the second and third, if given. Sorting can be done by the following attributes:
+
+Attribute	Description
+createdAt	Sort by user creation time.
+pub_*	Sort by a numeric publicData top-level attribute. The attribute must have corresponding data schema defined of type long. Users that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+priv_*	Sort by a numeric privateData top-level attribute. The attribute must have corresponding data schema defined of type long. Users that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+prot_*	Sort by a numeric protectedData top-level attribute. The attribute must have corresponding data schema defined of type long. Users that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+meta_*	Sort by a numeric metadata top-level attribute. The attribute must have corresponding data schema defined of type long. Users that do not have the given attribute defined are returned last, unless the schema defines a default value, in which case that value is used when sorting.
+The order is descending for each attribute, but can be reversed by prefixing the attribute with a - sign.
+
+Examples:
+
+sort=-createdAt will return users ordered by createdAt in ascending order
+sort=meta_rating will return users ordered by metadata rating in descending order
+sort=pub_rank,-createdAt will return users ordered first by publicData rank in descending order and then by createdAt in ascending order.
+Pagination limits
+When extended data filters or non-default sorting is used, this endpoint has a limit on the maximum number of pages that can be accessed when the total number of users that match the query criteria exceeds 10,000. This is indicated in the API response by the presence of paginationLimit key with an integer value in the API response's meta. Use an additional filter to partition the result set and avoid the limitation. For example, a filter in createdAt time, using the createdAtStart and createdAtEnd query parameters, is well suited for this, as the createdAt value for users is immutable. See Pagination for details.
+
+Update user profile
+HTTP request
+
+POST /v1/integration_api/users/update_profile
+
+Example request
+
+integrationSdk.users.updateProfile({
+  id: new UUID("61c9dfef-20d8-4a59-aa39-b2de75b4b8f2"),
+  firstName: "Alex",
+  profileImageId: new UUID("c5b75c21-5b30-40bf-a114-4688c07128ef"),
+  protectedData: {
+    phoneNumber: "+1-202-555-4444"
+  },
+  privateData: {
+    discoveredServiceVia: "Twitter"
+  },
+  metadata: {
+    identityVerified: true
+  }
+}, {
+  expand: true,
+  include: ["profileImage"]
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "user",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: false,
+      pendingEmail: null,
+      stripeConnected: false,
+      stripePayoutsEnabled: false,
+      stripeChargesEnabled: false,
+      profile: {
+        firstName: "Alex",
+        lastName: "Dunphy",
+        displayName: "Alex D",
+        abbreviatedName: "AD",
+        bio: "Hello, I'm Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-4444"
+        },
+        privateData: {
+          discoveredServiceVia: "Twitter"
+        },
+        metadata: {
+          identityVerified: true
+        }
+      },
+      relationships: {
+        profileImage: {
+          data: {
+            id: UUID {uuid: "c5b75c21-5b30-40bf-a114-4688c07128ef"},
+            type: "image"
+          }
+        }
+      }
+    }
+  },
+  included: [{
+    id: UUID {uuid: "c5b75c21-5b30-40bf-a114-4688c07128ef"},
+    type: "image",
+    attributes: {
+      variants: {
+        default: {
+          width: 750,
+          height: 750,
+          url: "https://www.example.com/image/c5b75c21-5b30-40bf-a114-4688c07128ef",
+        }
+      }
+    }
+  }]
+}
+Command that updates the given user's profile information.
+
+Body parameters
+Parameter	Description
+id	(uuid) The ID of the user that is being updated.
+firstName	(string, optional) User's first name. Can not be empty string.
+lastName	(string, optional) User's last name. Can not be empty string.
+displayName	(string, optional) User's chosen display name. Passing null or "" here will reset the display name to the default formed by user's first name plus initial of last name.
+bio	(string, optional) User's bio. Passing null here will remove bio. Can be up to 5000 characters.
+publicData	(object, optional) User's public data. See Extended data. The total size of the public data object as JSON string must not exceed 50KB. The given publicData object is merged with the existing user publicData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the users's publicData.
+protectedData	(object, optional) User's protected data. See Extended data. The total size of the protected data object as JSON string must not exceed 50KB. The given protectedData object is merged with the existing user protectedData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the users's protectedData.
+privateData	(object, optional) User's private data. See Extended data. The total size of the private data object as JSON string must not exceed 50KB. The given privateData object is merged with the existing user privateData on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the users's privateData.
+metadata	(object, optional) User's public metadata. See Extended data. The total size of the metadata object as JSON string must not exceed 50KB. The given metadata object is merged with the existing user metadata on the top level (i.e. non-deep merge). Nested values are set as given. Top-level keys that have value null are removed from the users's metadata.
+profileImageId	(uuid, optional) Set the user's profile image. The ID must be of an image previously uploaded via the /images/upload API endpoint. Earlier profile image is deleted. If the value is set to null, the current profile image (if any) will be removed.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Common errors
+HTTP status code	Error code	Description
+409	image-invalid	Given image is not found or is already in use. Upload a new image.
+Approve user
+HTTP request
+
+POST /v1/integration_api/users/approve
+
+Example request
+
+integrationSdk.users.approve({
+  id: new UUID("3c073fae-6172-4e75-8b92-f560d58cd47c")
+}, {
+  expand: true
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "user",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I'm Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-0177"
+        },
+        privateData: {
+          newsletter: true
+        }
+      },
+      permissions: {
+        postListings: "permission/allow",
+        initiateTransactions: "permission/allow",
+        read: "permission/allow"
+      }
+    }
+  }
+}
+Command for approving a user that is currently in pendingApproval state. The user's state is set to active.
+
+Body parameters
+Parameter	Description
+id	(uuid) The user ID.
+By default, POST endpoints only return a resource reference. The expand parameter can be used to return the full resource (with attributes). Learn more about common query parameters.
+Update permissions
+HTTP request
+
+POST /v1/integration_api/users/update_permissions
+
+Example request
+
+integrationSdk.users.updatePermissions({
+  id: new UUID("61c9dfef-20d8-4a59-aa39-b2de75b4b8f2"),
+  "postListings": "permission/allow",
+  "initiateTransactions": "permission/deny"
+}).then(res => {
+  // res.data
+});
+Example response
+
+// res.data
+{
+  data: {
+    id: UUID {uuid: "3c073fae-6172-4e75-8b92-f560d58cd47c"},
+    type: "user",
+    attributes: {
+      banned: false,
+      deleted: false,
+      state: "active",
+      createdAt: new Date("2025-03-28T09:12:58.866Z"),
+      email: "joe.dunphy@example.com",
+      emailVerified: true,
+      pendingEmail: null,
+      stripeConnected: false,
+      profile: {
+        firstName: "Joe",
+        lastName: "Dunphy",
+        displayName: "Joe D",
+        abbreviatedName: "JD",
+        bio: "Hello, I'm Joe.",
+        publicData: {
+          age: 27
+        },
+        protectedData: {
+          phoneNumber: "+1-202-555-0177"
+        },
+        privateData: {
+          newsletter: true
+        }
+      },
+      permissions: {
+        postListings: "permission/allow",
+        initiateTransactions: "permission/deny",
+        read: "permission/allow"
+      }
+    }
+  }
+}

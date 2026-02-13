@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 interface Expert {
-  id: number;
+  id: string;
   name: string;
   title: string;
   company: string;
@@ -15,54 +14,6 @@ interface Expert {
   image: string;
   verified: boolean;
 }
-
-const experts: Expert[] = [
-  {
-    id: 1,
-    name: "John Alston",
-    title: "Founder & CEO",
-    company: "LoveMy Network",
-    location: "London",
-    image: "/images/expert/default.png",
-    verified: true,
-  },
-  {
-    id: 2,
-    name: "John Alston",
-    title: "Founder & CEO",
-    company: "LoveMy Network",
-    location: "London",
-    image: "/images/expert/default.png",
-    verified: true,
-  },
-  {
-    id: 3,
-    name: "John Alston",
-    title: "Founder & CEO",
-    company: "LoveMy Network",
-    location: "London",
-    image: "/images/expert/default.png",
-    verified: true,
-  },
-  {
-    id: 4,
-    name: "John Alston",
-    title: "Founder & CEO",
-    company: "LoveMy Network",
-    location: "London",
-    image: "/images/expert/default.png",
-    verified: true,
-  },
-  {
-    id: 5,
-    name: "John Alston",
-    title: "Founder & CEO",
-    company: "LoveMy Network",
-    location: "London",
-    image: "/images/expert/default.png",
-    verified: true,
-  },
-];
 
 function ExpertCard({ expert }: { expert: Expert }) {
   return (
@@ -106,7 +57,7 @@ function ExpertCard({ expert }: { expert: Expert }) {
               </div>
             )}
           </div>
-          <div className="text-white text-[15px] leading-normal tracking-[-0.3px]">
+          <div className="text-white text-sm leading-normal tracking-[-0.3px]">
             <p className="font-medium mb-0">{expert.title}</p>
             <p className="font-bold">{expert.company}</p>
           </div>
@@ -116,7 +67,7 @@ function ExpertCard({ expert }: { expert: Expert }) {
         <div className="px-6 pb-6 flex items-center gap-2">
           <MapPin className="w-4 h-4 text-white" />
           <span className="text-white text-[15px] font-bold">
-            {expert.location}
+            United Kingdom
           </span>
         </div>
       </div>
@@ -125,13 +76,85 @@ function ExpertCard({ expert }: { expert: Expert }) {
 }
 
 export function Experts() {
+  const [experts, setExperts] = useState<Expert[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isScrollable, setIsScrollable] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchExperts = async () => {
+      try {
+        const response = await fetch("/api/experts-query?perPage=24", {
+          method: "GET",
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch experts");
+        }
+
+        const result = await response.json();
+        if (isMounted) {
+          setExperts(Array.isArray(result?.data) ? result.data : []);
+        }
+      } catch (error) {
+        console.error("Error fetching experts:", error);
+        if (isMounted) {
+          setExperts([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchExperts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const checkScrollable = () => {
+      if (!scrollContainerRef.current) {
+        setIsScrollable(false);
+        return;
+      }
+
+      const { scrollWidth, clientWidth, scrollLeft } = scrollContainerRef.current;
+      const canScroll = scrollWidth > clientWidth + 1;
+      setIsScrollable(canScroll);
+
+      if (!canScroll) {
+        setScrollProgress(0);
+        return;
+      }
+
+      const maxScroll = scrollWidth - clientWidth;
+      const progress = (scrollLeft / maxScroll) * 100;
+      setScrollProgress(progress);
+    };
+
+    checkScrollable();
+    window.addEventListener("resize", checkScrollable);
+    return () => {
+      window.removeEventListener("resize", checkScrollable);
+    };
+  }, [experts, isLoading]);
 
   const handleScroll = () => {
     if (scrollContainerRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
       const maxScroll = scrollWidth - clientWidth;
+      if (maxScroll <= 0) {
+        setScrollProgress(0);
+        return;
+      }
       const progress = (scrollLeft / maxScroll) * 100;
       setScrollProgress(progress);
     }
@@ -177,38 +200,46 @@ export function Experts() {
             {experts.map((expert) => (
               <ExpertCard key={expert.id} expert={expert} />
             ))}
+
+            {!isLoading && experts.length === 0 && (
+              <div className="w-full py-10 text-center text-white text-lg font-medium">
+                No experts found.
+              </div>
+            )}
           </div>
 
           {/* Slider and Navigation */}
-          <div className="flex items-center justify-between mt-10">
-            {/* Progress Bar */}
-            <div className="flex-1 max-w-[1344px]">
-              <div className="relative h-1 bg-[#424242] rounded-full overflow-hidden">
-                <div
-                  className="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-300"
-                  style={{ width: `${Math.max(20, scrollProgress)}%` }}
-                />
+          {isScrollable && (
+            <div className="flex items-center justify-between mt-10">
+              {/* Progress Bar */}
+              <div className="flex-1 max-w-[1344px]">
+                <div className="relative h-1 bg-[#424242] rounded-full overflow-hidden">
+                  <div
+                    className="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-300"
+                    style={{ width: `${Math.max(20, scrollProgress)}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Navigation Arrows */}
+              <div className="flex items-center gap-5 ml-12">
+                <button
+                  onClick={() => scroll("left")}
+                  className="w-15 h-15 rounded-[29px] border-2 border-primary flex items-center justify-center hover:bg-primary/10 transition-all"
+                  aria-label="Previous"
+                >
+                  <ChevronLeft className="w-5 h-5 text-white" />
+                </button>
+                <button
+                  onClick={() => scroll("right")}
+                  className="w-15 h-15 rounded-[29px] border-2 border-primary flex items-center justify-center hover:bg-primary/10 transition-all"
+                  aria-label="Next"
+                >
+                  <ChevronRight className="w-5 h-5 text-white" />
+                </button>
               </div>
             </div>
-
-            {/* Navigation Arrows */}
-            <div className="flex items-center gap-5 ml-12">
-              <button
-                onClick={() => scroll("left")}
-                className="w-15 h-15 rounded-[29px] border-2 border-primary flex items-center justify-center hover:bg-primary/10 transition-all"
-                aria-label="Previous"
-              >
-                <ChevronLeft className="w-5 h-5 text-white" />
-              </button>
-              <button
-                onClick={() => scroll("right")}
-                className="w-15 h-15 rounded-[29px] border-2 border-primary flex items-center justify-center hover:bg-primary/10 transition-all"
-                aria-label="Next"
-              >
-                <ChevronRight className="w-5 h-5 text-white" />
-              </button>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* CTA Section */}

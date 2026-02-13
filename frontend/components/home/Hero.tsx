@@ -64,7 +64,7 @@ export function Hero() {
               Experts by the Hour
             </Link>
             <Link
-              href="/search?q="
+              href="/coming-soon"
               onClick={() => setActiveTab("consulting")}
               className={cn(
                 "px-8 py-3 rounded-full font-bold text-base transition-all whitespace-nowrap",
@@ -81,21 +81,19 @@ export function Hero() {
         {/* Hero Copy */}
         <div className="max-w-200 mx-auto text-center space-y-7">
           <h1 className="text-5xl sm:text-6xl font-bold leading-tight">
-            Hire the Industry's Experts; On Demand.
+          The Best Fashion Industry Experts: Available Fractionally.
           </h1>
           
           <h2 className="text-3xl sm:text-[1.75rem] font-bold">
-          Book One Expert For Hours, Or a Whole Team
+          Hire One Expert By the Hour; Or a Whole Team.
           </h2>
           
           <p className="text-base sm:text-2xl font-bold tracking-[7.2px] uppercase">
-           DEMOCRATISING INDUSTRY EXPERTISE FOR ALL
+          The Right People, In The Right Place, At The Right Time.
           </p>
           
           <p className="text-base sm:text-[1.5rem] font-medium leading-7 max-w-180 mx-auto">
-            LoveMy Fashion is a network uniting the top 25% of fashion professionals — 
-            from C-suite leaders to designers, buyers, marketers, supply chain experts & more. 
-            Brands and Retailers (£1–20m), use it to boost their revenue, profit, and business value.
+          From C-Suite Leaders to Heads of Ecommerce, Marketing, Finance, Buying Merchandising, Production, Operations & more.
           </p>
         </div>
 

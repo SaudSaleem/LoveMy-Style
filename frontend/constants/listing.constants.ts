@@ -29,8 +29,8 @@ export const PRICING_CONFIG = {
 export const LISTING_TYPES = [
   { value: "hourly", label: "Hourly Booking" },
   { value: "per_person", label: "Booking per person" },
-  { value: "retainer_half", label: "1/2 Day Retainer" },
-  { value: "retainer_full", label: "Full Day Retainer" },
+  // { value: "retainer_half", label: "1/2 Day Retainer" },
+  // { value: "retainer_full", label: "Full Day Retainer" },
 ] as const;
 
 // Transaction process aliases

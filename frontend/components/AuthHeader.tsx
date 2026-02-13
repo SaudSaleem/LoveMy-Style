@@ -101,7 +101,7 @@ export function AuthHeader() {
   const handleLogout = async () => {
     try {
       await clientSdk.logout();
-      router.push("/login");
+      window.location.href = "/login";
     } catch (error) {
       console.error("Logout error:", error);
     }
@@ -117,7 +117,7 @@ export function AuthHeader() {
   if (isLoading) {
     return (
       <header className="w-full bg-foreground text-white border-b border-gray-800">
-        <div className="flex items-center justify-between px-6 py-4 sm:px-12">
+        <div className="flex items-center justify-between px-6 py-10 sm:px-12">
           <div className="shrink-0">
             {userData?.userType === "expert" ? (
               <Image
@@ -125,7 +125,7 @@ export function AuthHeader() {
                 alt="LoveMy Fashion Logo"
                 width={215}
                 height={114}
-                className="w-auto h-[48px]"
+                className="w-auto h-[48px] md:h-[60px]"
               />
             ) : (
               <Link href="/">
@@ -134,7 +134,7 @@ export function AuthHeader() {
                   alt="LoveMy Fashion Logo"
                   width={215}
                   height={114}
-                  className="w-auto h-[48px]"
+                  className="w-auto h-[48px] md:h-[60px]"
                 />
               </Link>
             )}
@@ -149,7 +149,7 @@ export function AuthHeader() {
 
   return (
     <header className="w-full bg-foreground text-white border-b border-gray-800 sticky top-0 z-50">
-      <div className="flex items-center justify-between gap-4 px-6 py-4 sm:px-12">
+      <div className="flex items-center justify-between gap-4 px-6 py-10 sm:px-12">
         {/* LOGO - Left */}
         <div className="shrink-0">
           {userData?.userType === "expert" ? (
@@ -158,7 +158,7 @@ export function AuthHeader() {
               alt="LoveMy Fashion Logo"
               width={215}
               height={114}
-              className="w-auto h-[48px]"
+              className="w-auto h-[48px] md:h-[60px]"
             />
           ) : (
             <Link href="/">
@@ -167,7 +167,7 @@ export function AuthHeader() {
                 alt="LoveMy Fashion Logo"
                 width={215}
                 height={114}
-                className="w-auto h-[36px] sm:h-[48px]"
+                className="w-auto h-[48px] md:h-[60px]"
               />
             </Link>
           )}
@@ -227,7 +227,7 @@ export function AuthHeader() {
             className="relative p-2 hover:bg-background/10 rounded-full transition"
             aria-label="Inbox"
           >
-            <Mail className="w-6 h-6" />
+            <Mail className="w-12 h-12" />
             {/* Notification badge - you can add logic to show unread count */}
             {/* <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" /> */}
           </Link>
@@ -244,18 +244,18 @@ export function AuthHeader() {
                 <Image
                   src={userData.profileImageUrl}
                   alt={userData.displayName}
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 rounded-full object-cover border-2 border-gray-700"
+                  width={56}
+                  height={56}
+                  className="w-14 h-14 rounded-full object-cover border-2 border-gray-700"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-semibold text-sm border-2 border-gray-700">
+                <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center font-semibold text-sm border-2 border-gray-700">
                   {userData?.abbreviatedName || "U"}
                 </div>
               )}
               <ChevronDown
                 className={cn(
-                  "hidden sm:block w-4 h-4 transition-transform",
+                  "hidden sm:block w-8 h-8 transition-transform",
                   isDropdownOpen && "rotate-180"
                 )}
               />
