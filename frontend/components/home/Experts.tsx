@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -198,7 +199,14 @@ export function Experts() {
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {experts.map((expert) => (
-              <ExpertCard key={expert.id} expert={expert} />
+              <Link
+                key={expert.id}
+                href={`/u/${encodeURIComponent(expert.id)}`}
+                className="block rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+                aria-label={`View ${expert.name} profile`}
+              >
+                <ExpertCard expert={expert} />
+              </Link>
             ))}
 
             {!isLoading && experts.length === 0 && (

@@ -12,7 +12,7 @@ export function Meeting() {
           {/* Left Image */}
           <div className="relative w-full h-full">
             <Image
-              src="/images/expert/default.png"
+              src="/images/expert/john-alston-profile.png"
               alt="Expert"
               fill
               className="object-cover"

@@ -56,7 +56,7 @@ export async function GET(request: Request) {
           variants?.squareSmall2x?.url ||
           variants?.squareSmall?.url ||
           variants?.default?.url ||
-          "/images/expert/default.png";
+          "/images/expert/default.jpg";
 
         return {
           id: user?.id?.uuid || user?.id || profile?.displayName || "expert",
