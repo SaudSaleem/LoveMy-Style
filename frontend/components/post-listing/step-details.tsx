@@ -144,7 +144,7 @@ export const StepDetails = ({
           <Input
             value={videoUrl}
             onChange={(e) => onVideoUrlChange?.(e.target.value)}
-            placeholder="Enter a video URL (e.g., YouTube, Vimeo)..."
+            placeholder="Enter a video URL (YouTube)"
             className="h-15 px-6 text-lg font-medium rounded-[0.625rem]"
           />
         </Field>

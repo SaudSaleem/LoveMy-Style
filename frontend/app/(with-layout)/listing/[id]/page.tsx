@@ -40,6 +40,30 @@ interface TimeSlot {
   };
 }
 
+const getYouTubeEmbedUrl = (videoUrl?: string): string | null => {
+  if (!videoUrl) return null;
+
+  try {
+    const parsedUrl = new URL(videoUrl);
+    const hostname = parsedUrl.hostname.replace("www.", "");
+    let videoId: string | null = null;
+
+    if (hostname === "youtube.com" || hostname === "m.youtube.com") {
+      videoId = parsedUrl.searchParams.get("v");
+    } else if (hostname === "youtu.be") {
+      videoId = parsedUrl.pathname.slice(1);
+    }
+
+    if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+      return null;
+    }
+
+    return `https://www.youtube.com/embed/${videoId}`;
+  } catch {
+    return null;
+  }
+};
+
 export default function ListingDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -525,6 +549,7 @@ export default function ListingDetailPage() {
 
   const attributes = listing.data.attributes;
   const publicData = attributes.publicData || {};
+  const youtubeEmbedUrl = getYouTubeEmbedUrl(publicData.videoUrl);
   const price = attributes.price;
   const listingImageIds =
     listing.data.relationships?.images?.data?.map((img: any) => img.id?.uuid) || [];
@@ -580,6 +605,21 @@ export default function ListingDetailPage() {
                     />
                   </div>
                 ))}
+              </div>
+            )}
+            {youtubeEmbedUrl && (
+              <div className="space-y-2">
+                <h2 className="text-xl font-semibold text-gray-900">Video</h2>
+                <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
+                  <iframe
+                    src={youtubeEmbedUrl}
+                    title={`${attributes.title} video`}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
               </div>
             )}
           </div>

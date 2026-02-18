@@ -18,6 +18,7 @@ interface UserData {
   email: string;
   profileImageUrl?: string;
   userType?: string;
+  emailVerified?: boolean;
 }
 
 export function AuthHeader() {
@@ -54,7 +55,7 @@ export function AuthHeader() {
             profileImageUrl = variants.default.url;
           }
         }
-
+        console.log("user", user);
         setUserData({
           firstName: profile.firstName || "",
           lastName: profile.lastName || "",
@@ -62,6 +63,7 @@ export function AuthHeader() {
           abbreviatedName: profile.abbreviatedName || "",
           email: attributes.email || "",
           profileImageUrl,
+          emailVerified: user.attributes.emailVerified || false,
           userType: (profile.publicData?.userType || profile.publicData?.category || "").toString(),
         });
       } catch (error) {
@@ -174,7 +176,7 @@ export function AuthHeader() {
         </div>
 
         {/* SEARCH BAR - Center */}
-        {userData?.userType === "client" && (
+        {userData?.userType === "client" && userData?.emailVerified && (
           <form
             onSubmit={handleSearch}
             className="hidden md:flex flex-1 max-w-2xl mx-8"
