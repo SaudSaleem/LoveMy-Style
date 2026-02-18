@@ -253,9 +253,31 @@ export default function OrderPage() {
   const isReviewRequired =
     !reviewSubmitted && lastTransition === "transition/review-1-by-provider";
 
+  // human readable transition names
+  transitions.forEach((transition: any) => {
+    const { transition: transitionName, by } = transition;
+    if(transitionName == "transition/request-payment") {
+      transition.humanReadableName = "Payment requested";
+    } else if(transitionName == "transition/confirm-payment") {
+      transition.humanReadableName = "Payment confirmed";
+    } else if(transitionName == "transition/reject-payment") {
+      transition.humanReadableName = "Payment rejected";
+    } else if(transitionName == "transition/cancel-payment") {
+      transition.humanReadableName = "Payment cancelled";
+    }
+    else if(transitionName == "transition/accept") {
+      transition.humanReadableName = "Booking accepted";
+    }
+  });
+    console.log('transitions', transitions);
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-6 py-10">
+        {lastTransition === "transition/accept" && (
+          <div className="mb-6 font-bold rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-xl text-green-700">
+            Congratulation Your Booking Request is accepted by expert 🎉
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-10">
 
@@ -268,7 +290,7 @@ export default function OrderPage() {
                   {transitions.map((transition: any, index: number) => (
                     <li key={`${transition.transition}-${index}`} className="space-y-1">
                       <p className="font-medium capitalize">
-                        {transition.transition.replace("transition/", "")} by {transition.by == "customer" ? "customer (you)" : transition.by}
+                        {transition.humanReadableName} by {transition.by == "customer" ? "client (you)" : transition.by}
                       </p>
                       <p className="text-xs text-gray-500">
                         {formatMessageTime(new Date(transition.createdAt))}
