@@ -19,6 +19,7 @@ interface UserData {
   profileImageUrl?: string;
   userType?: string;
   emailVerified?: boolean;
+  stripeConnected: boolean;
 }
 
 export function AuthHeader() {
@@ -62,6 +63,7 @@ export function AuthHeader() {
           displayName: profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || "User",
           abbreviatedName: profile.abbreviatedName || "",
           email: attributes.email || "",
+          stripeConnected: attributes.stripeConnected || false,
           profileImageUrl,
           emailVerified: user.attributes.emailVerified || false,
           userType: (profile.publicData?.userType || profile.publicData?.category || "").toString(),
@@ -205,7 +207,11 @@ export function AuthHeader() {
                 className="hidden lg:flex"
                 asChild
               >
-                <Link href="/post-listing">Post a new listing</Link>
+                {userData?.stripeConnected ? (
+                  <Link href="/post-listing">Post a new listing</Link>
+                ) : (
+                  <Link href="/stripe-connect">Connect your Stripe account to post a listing</Link>
+                )}
               </Button>
 
               {/* Post a Listing Button - Tablet/Mobile (Icon + Text on larger screens) */}
