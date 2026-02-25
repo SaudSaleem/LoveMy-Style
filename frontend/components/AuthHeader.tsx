@@ -22,6 +22,13 @@ interface UserData {
   stripeConnected: boolean;
 }
 
+const navLinks = [
+  { href: "/search?q=", label: "Hire Expertise", clientOnly: true },
+  { href: "/coming-soon", label: "Self or Managed Service" },
+  { href: "/coming-soon", label: "Clients" },
+  { href: "/coming-soon", label: "About" },
+];
+
 export function AuthHeader() {
   const pathname = usePathname();
   const router = useRouter();
@@ -31,6 +38,9 @@ export function AuthHeader() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const visibleNavLinks = navLinks.filter(
+    (link) => !link.clientOnly || userData?.userType === "client"
+  );
 
   // Fetch current user data
   useEffect(() => {
@@ -177,11 +187,24 @@ export function AuthHeader() {
           )}
         </div>
 
+        {/* NAVIGATION LINKS - Before Search */}
+        <nav className="hidden xl:flex items-center gap-6 font-bold text-base shrink-0">
+          {visibleNavLinks.map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
+              className="hover:opacity-75 transition whitespace-nowrap"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
         {/* SEARCH BAR - Center */}
         {userData?.userType === "client" && userData?.emailVerified && (
           <form
             onSubmit={handleSearch}
-            className="hidden md:flex flex-1 max-w-2xl mx-8"
+            className="hidden md:flex flex-1 max-w-2xl mx-6"
           >
             <div className="relative w-full">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />

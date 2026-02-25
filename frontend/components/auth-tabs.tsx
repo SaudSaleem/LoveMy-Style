@@ -452,7 +452,7 @@ export function AuthTabs({ defaultTab = "login" }: AuthTabsProps) {
                     id="phoneNumber"
                     type="tel"
                     variant="transparent"
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+44 7123 456789"
                     value={signupData.phoneNumber}
                     onChange={(e) => handleSignupChange("phoneNumber", e.target.value)}
                     required

@@ -38,7 +38,7 @@ export function ServiceOptions() {
                     className="w-fit mt-4 sm:mt-auto"
                     asChild
                 >
-                    <a href="/login">Login</a>
+                    <a href="/login">Learn More</a>
                     
                 </Button>
                 </div>
@@ -70,7 +70,7 @@ export function ServiceOptions() {
                 className="w-fit mt-4 sm:mt-auto"
                 asChild
               >
-                <a href="/coming-soon">Contact Us</a>
+                <a href="/coming-soon">Learn More</a>
               </Button>
             </div>
           </div>

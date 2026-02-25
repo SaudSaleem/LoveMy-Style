@@ -14,8 +14,6 @@ const navLinks = [
   { href: "/search?q=", label: "Hire Expertise" },
   { href: "/coming-soon", label: "Self or Managed Service" },
   { href: "/coming-soon", label: "Clients" },
-  { href: "/coming-soon", label: "Shop" },
-  { href: "/coming-soon", label: "Charity" },
   { href: "/coming-soon", label: "About" },
 ];
 
