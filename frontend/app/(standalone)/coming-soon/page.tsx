@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
+import { CTASection } from "@/components/home/CTASection"
 import { Mail, CheckCircle2, AlertCircle } from "lucide-react"
 
 export default function ComingSoon() {
@@ -74,7 +75,8 @@ export default function ComingSoon() {
   }
 
   return (
-    <div className="relative w-full pb-30">
+    <>
+      <div className="relative w-full pb-30">
       {/* Video Background */}
       <video
         autoPlay
@@ -90,7 +92,7 @@ export default function ComingSoon() {
       {/* <div className="absolute inset-0 bg-gradient-to-b from-black/40 to-black/0" /> */}
 
       {/* Content Container */}
-      <div className="relative z-10 flex flex-col items-center h-full px-4">
+        <div className="relative z-10 flex flex-col items-center h-full px-4">
         {/* Logo */}
         <div className="sm:mt-20 mt-10 mb-10">
           <Image
@@ -371,8 +373,10 @@ export default function ComingSoon() {
       </Button>
           </form>
         </Card>
+        </div>
       </div>
-    </div>
+      <CTASection />
+    </>
   )
 }
 
