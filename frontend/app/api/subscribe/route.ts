@@ -12,7 +12,16 @@ const subscribeSchema = z.object({
   email: z.string().email('Invalid email address'),
   firstName: z.string().min(1, 'First name is required'),
   surname: z.string().min(1, 'Surname is required'),
-  company: z.string().min(1, 'Company is required'),
+  company: z.string().optional(),
+  linkedin: z
+    .string()
+    .refine(
+      (value) =>
+        value.length === 0 ||
+        /^https?:\/\/(www\.)?linkedin\.com\/.+$/i.test(value),
+      'Invalid LinkedIn URL'
+    )
+    .optional(),
   mobileNumber: z.string()
     .min(10, 'Mobile number must be at least 10 digits')
     .regex(/^[+]?[\d\s\-()]+$/, 'Invalid mobile number format'),
@@ -39,13 +48,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, firstName, surname, company, mobileNumber, message } = validationResult.data;
+    const { email, firstName, surname, company, linkedin, mobileNumber, message } = validationResult.data;
 
     // Prepare merge fields for Mailchimp
     const mergeFields: any = {};
     if (firstName) mergeFields.FNAME = firstName;
     if (surname) mergeFields.LNAME = surname;
     if (company) mergeFields.COMPANY = company;
+    if (linkedin) mergeFields.LINKEDIN = linkedin;
     if (mobileNumber) mergeFields.PHONE = mobileNumber;
     if (message) mergeFields.MESSAGE = message;
 
