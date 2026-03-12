@@ -14,6 +14,7 @@ export default function ComingSoon() {
     surname: "",
     email: "",
     company: "",
+    linkedinUrl: "",
     mobileNumber: "",
     userType: "",
     message: "",
@@ -59,6 +60,7 @@ export default function ComingSoon() {
           surname: "",
           email: "",
           company: "",
+          linkedinUrl: "",
           mobileNumber: "",
           userType: "",
           message: "",
@@ -232,7 +234,7 @@ export default function ComingSoon() {
 
             <Field>
               <FieldLabel variant="light">
-                Company <span className="text-red-400">*</span>
+                Company
               </FieldLabel>
               <Input
                 variant="glassmorphic"
@@ -244,10 +246,28 @@ export default function ComingSoon() {
                     setFieldErrors({ ...fieldErrors, company: '' })
                   }
                 }}
-                required
               />
               {fieldErrors.company && (
                 <p className="text-xs text-red-400 mt-1">{fieldErrors.company}</p>
+              )}
+            </Field>
+
+            <Field>
+              <FieldLabel variant="light">LinkedIn URL</FieldLabel>
+              <Input
+                variant="glassmorphic"
+                type="url"
+                placeholder="https://www.linkedin.com/in/your-profile"
+                value={formData.linkedinUrl}
+                onChange={(e) => {
+                  setFormData({ ...formData, linkedinUrl: e.target.value })
+                  if (fieldErrors.linkedinUrl) {
+                    setFieldErrors({ ...fieldErrors, linkedinUrl: '' })
+                  }
+                }}
+              />
+              {fieldErrors.linkedinUrl && (
+                <p className="text-xs text-red-400 mt-1">{fieldErrors.linkedinUrl}</p>
               )}
             </Field>
 
