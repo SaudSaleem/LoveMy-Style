@@ -17,7 +17,7 @@ export default function ComingSoon() {
     company: "",
     linkedinUrl: "",
     mobileNumber: "",
-    userType: "",
+    userType: "expert",
     message: "",
   })
   const [isLoading, setIsLoading] = useState(false)
@@ -63,7 +63,7 @@ export default function ComingSoon() {
           company: "",
           linkedinUrl: "",
           mobileNumber: "",
-          userType: "",
+          userType: "expert",
           message: "",
         })
       }
